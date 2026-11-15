@@ -2036,7 +2036,7 @@
           const b = (it + 1) * stride + k;
           const c = (it + 1) * stride + (k + 1);
           const d = it * stride + (k + 1);
-          idx.push(a, d, b, b, d, c);
+          idx.push(a, b, d, b, c, d);
         }
       }
       const hatGeom = new THREE.BufferGeometry();
