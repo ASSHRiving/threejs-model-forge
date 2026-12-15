@@ -7,6 +7,7 @@
 | 模型專案 | 類型 / 題材 | WebGL 生成器 | Unity URP 附屬腳本 |
 | :--- | :--- | :--- | :--- |
 | **太刀・銘「影月」（Tachi Kagezuki）** | 極致 3A 日本太刀全套典藏（4K 玉鋼・蒔繪鞘・江戶刀架） | [tachi_kagezuki_forge.html](./tachi-kagezuki-forge/Tools/ModelForge/tachi_kagezuki_forge.html) | —（純 3D 典藏展示） |
+| **Calibre 1889** | 博物館級 18K 玫瑰金大複雜鏤空陀飛輪月相懷錶 | [calibre_1889_forge.html](./calibre-1889-pocket-watch-forge/Tools/ModelForge/calibre_1889_forge.html) | —（純 3D 典藏展示） |
 | **Astral Chronos Reliquary** | 精密機械天文渾天儀秘匣 | [astral_chronos_forge.html](./astral-chronos-forge/Tools/ModelForge/astral_chronos_forge.html) | `AstrolabeOrbitController.cs`, `ArcaneEmissionPulse.cs` |
 | **TRITON-IX Abyssal Submersible Rig** | 深海科學研究載人潛水器 | [triton_ix_submersible_forge.html](./triton-ix-submersible-forge/Tools/ModelForge/triton_ix_submersible_forge.html) | `SubmersibleThrusterController.cs`, `SubmersibleBeaconPulse.cs` |
 | **WRAITH-IX Tactical Stealth Interceptor** | 近未來微科幻戰術隱形戰機 | [wraith_ix_interceptor_forge.html](./wraith-ix-interceptor-forge/Tools/ModelForge/wraith_ix_interceptor_forge.html) | `StealthInterceptorController.cs` |
