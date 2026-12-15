@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>太刀・銘「影月」— 極致 3A 刀劍全套工藝典藏</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040508;
+      --glass: rgba(8, 10, 15, 0.76);
+      --border: rgba(218, 184, 120, 0.28);
+      --gold: #dfb872;
+      --gold-bright: #f7dfa6;
+      --text-muted: #b4becd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: #f4f6fa;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 48%, #10141e 0%, #040508 78%);
+    }
+
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(2, 3, 5, 0.72) 100%);
+    }
+
+    .title-badge {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .title-kicker {
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .title-main {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #fff;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .title-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Read-only model specification telemetry bar (no buttons) */
+    .spec-hud {
+      position: fixed;
+      bottom: 20px;
+      left: 26px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .spec-label {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .spec-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--gold-bright);
+    }
+
+    .spec-div {
+      width: 1px;
+      height: 24px;
+      background: rgba(218, 184, 120, 0.22);
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #040508;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #loader.hidden { display: none; }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 2px solid rgba(218, 184, 120, 0.22);
+      border-top-color: var(--gold-bright);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 720px) {
+      .title-sub { display: none; }
+      .spec-hud {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        gap: 10px;
+        padding: 8px 12px;
+        justify-content: space-between;
+      }
+      .spec-val { font-size: 11px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-text" style="font-family:'Noto Serif TC',serif; letter-spacing:0.2em; color:#dfb872; font-size:14px;">名刀「影月」全套 4K 玉鋼與蒔繪刀拵鍛造中…</div>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div class="vignette"></div>
+
+  <header class="title-badge">
+    <div class="title-kicker">MASTERWORK NIHONTO・FULL MUSEUM EDITION</div>
+    <div class="title-main">太刀・銘「影月」</div>
+    <div class="title-sub">4K 玉鋼二筋樋鎬造・金櫻波濤木瓜鍔・五十件盤龍目貫・蒔繪太刀鞘與江戶弧形刀架</div>
+  </header>
+
+  <aside class="spec-hud" aria-label="模型技術規格">
+    <div class="spec-item">
+      <span class="spec-label">TRIANGLES 面數</span>
+      <span class="spec-val" id="stat-tris">—</span>
+    </div>
+    <div class="spec-div"></div>
+    <div class="spec-item">
+      <span class="spec-label">VERTICES 頂點數</span>
+      <span class="spec-val" id="stat-verts">—</span>
+    </div>
+    <div class="spec-div"></div>
+    <div class="spec-item">
+      <span class="spec-label">MESHES 組件</span>
+      <span class="spec-val" id="stat-meshes">—</span>
+    </div>
+    <div class="spec-div"></div>
+    <div class="spec-item">
+      <span class="spec-label">PBR TEXTURES</span>
+      <span class="spec-val" id="stat-tex">4K / 2K / 1K</span>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+
+    try {
+      // =========================================================================
+      // 1. ULTRA-FAST NOISE & SOBEL HEIGHT-TO-NORMAL ENGINE
+      // =========================================================================
+      function hash2D(x, y) {
+        const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return h - Math.floor(h);
+      }
+
+      function valueNoise(x, y) {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2D(ix, iy), b = hash2D(ix + 1, iy);
+        const c = hash2D(ix, iy + 1), d = hash2D(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+      }
+
+      function fbm(x, y, oct = 4) {
+        let v = 0, amp = 0.5, freq = 1;
+        for (let i = 0; i < oct; i++) {
+          v += amp * valueNoise(x * freq, y * freq);
+          freq *= 2.04;
+          amp *= 0.5;
+        }
+        return v;
+      }
+
+      function bakeSobelNormalCanvas(heightMap, w, h, strength = 2.6) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+
+        for (let y = 0; y < h; y++) {
+          const ym = (y - 1 + h) % h, yp = (y + 1) % h;
+          const rM = ym * w, r0 = y * w, rP = yp * w;
+          for (let x = 0; x < w; x++) {
+            const xm = (x - 1 + w) % w, xp = (x + 1) % w;
+            const tl = heightMap[rM + xm], t = heightMap[rM + x], tr = heightMap[rM + xp];
+            const l  = heightMap[r0 + xm],                        r  = heightMap[r0 + xp];
+            const bl = heightMap[rP + xm], b = heightMap[rP + x], br = heightMap[rP + xp];
+
+            const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+            const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+            let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
+            const inv = 1.0 / Math.hypot(nx, ny, nz);
+            const idx = (r0 + x) * 4;
+            d[idx]     = Math.round((nx * inv * 0.5 + 0.5) * 255);
+            d[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+            d[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+            d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        return c;
+      }
+
+      let MAX_ANISO = 16;
+      function makeTex(canvas, isSRGB = false, repX = 1, repY = 1) {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repX, repY);
+        tex.anisotropy = MAX_ANISO;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // =========================================================================
+      // 2. ULTRA-HD 4K / 2K / 1K PROCEDURAL PBR MATERIALS
+      // =========================================================================
+      function createBladeMaterial() {
+        // 2048 x 4096 4K Tamahagane Steel
+        const W = 2048, H = 4096;
+        const aC = document.createElement('canvas'); aC.width = W; aC.height = H;
+        const rC = document.createElement('canvas'); rC.width = W; rC.height = H;
+        const mC = document.createElement('canvas'); mC.width = W; mC.height = H;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d'), mCtx = mC.getContext('2d');
+        const aImg = aCtx.createImageData(W, H), rImg = rCtx.createImageData(W, H), mImg = mCtx.createImageData(W, H);
+        const hMap = new Float32Array(W * H);
+
+        const yokoteV = 0.895;
+
+        for (let y = 0; y < H; y++) {
+          const v = y / H;
+          let hamonB;
+          if (v < yokoteV) {
+            const w1 = Math.sin(v * Math.PI * 30.0) * 0.044;
+            const w2 = Math.sin(v * Math.PI * 62.0 + 1.2) * 0.023;
+            const w3 = (fbm(v * 26.0, 2.7, 3) - 0.5) * 0.056;
+            const choji = Math.pow(Math.max(0, Math.sin(v * Math.PI * 94.0 + 0.5)), 4.0) * 0.016;
+            hamonB = 0.232 + w1 + w2 + w3 + choji;
+          } else {
+            const kt = (v - yokoteV) / (1.0 - yokoteV);
+            hamonB = 0.24 + Math.sin(kt * Math.PI * 0.84) * 0.175;
+          }
+
+          const ashiPhase = Math.pow(Math.max(0, Math.sin(v * Math.PI * 52.0 + fbm(v * 14, 1.1, 2) * 3.0)), 6.0);
+          const kinsujiY = Math.sin(v * Math.PI * 44.0 + valueNoise(v * 30.0, 4.2) * 4.5);
+          const yokoteDist = Math.abs(v - yokoteV);
+          const inKissaki = v > yokoteV;
+          const rowOff = y * W;
+
+          for (let x = 0; x < W; x++) {
+            const u = x / W;
+            const idx = (rowOff + x) * 4;
+            let r = 188, g = 196, b = 207, rough = 0.10, metal = 0.99, h = 0.5;
+
+            if (u < 0.55) {
+              const dH = u - hamonB;
+              if (dH < 0.0) {
+                const nie1 = valueNoise(u * 240, v * 480);
+                const nie2 = valueNoise(u * 520, v * 1040);
+                const nie = nie1 * 0.58 + nie2 * 0.42;
+                const crystal = nie2 > 0.84 ? (nie2 - 0.84) * 180.0 : 0.0;
+                const ashiDip = ashiPhase * Math.exp(-Math.pow((u - hamonB * 0.62) / 0.085, 2)) * 24.0;
+                const ksDist = Math.abs(dH + 0.018 + kinsujiY * 0.008);
+                const kinsuji = ksDist < 0.0045 ? (1.0 - ksDist / 0.0045) * 26.0 : 0.0;
+
+                r = 230 + nie * 20 - ashiDip + crystal + kinsuji;
+                g = 235 + nie * 18 - ashiDip * 0.9 + crystal + kinsuji;
+                b = 242 + nie * 14 - ashiDip * 0.7 + crystal * 1.1 + kinsuji;
+                rough = 0.24 + nie * 0.13 - ashiDip * 0.0025 - kinsuji * 0.003;
+                metal = 0.885 + kinsuji * 0.003;
+                h = 0.55 + nie * 0.085 + crystal * 0.0012;
+              } else if (dH < 0.048) {
+                const t = dH / 0.048;
+                const mist = Math.exp(-t * t * 3.5);
+                const sparkle = valueNoise(u * 420, v * 840);
+                const araNie = sparkle > 0.82 ? (sparkle - 0.82) * 210.0 * mist : 0.0;
+                const sunagashi = Math.sin((u * 190.0 + valueNoise(u * 40, v * 160) * 6.0) * Math.PI) * 0.5 + 0.5;
+                const sgBoost = sunagashi * mist * 14.0;
+
+                r = 168 + mist * 80 + sparkle * 14 + araNie + sgBoost;
+                g = 176 + mist * 76 + sparkle * 14 + araNie + sgBoost;
+                b = 188 + mist * 68 + sparkle * 12 + araNie * 1.05 + sgBoost;
+                rough = 0.095 + mist * 0.28 + sparkle * 0.05;
+                metal = 0.975 - mist * 0.09;
+                h = 0.52 + mist * 0.135 + sparkle * 0.045 + araNie * 0.001;
+              } else {
+                const warp = fbm(u * 18.0, v * 82.0, 3);
+                const grain1 = Math.sin((u * 64.0 + warp * 12.5) * Math.PI) * 0.5 + 0.5;
+                const grain2 = Math.sin((u * 136.0 - warp * 7.5 + v * 18.0) * Math.PI) * 0.5 + 0.5;
+                const grain = grain1 * 0.72 + grain2 * 0.28;
+                const micro = inKissaki
+                  ? valueNoise(u * 48, v * 520) * 0.5 + 0.5
+                  : valueNoise(u * 380, v * 48) * 0.5 + 0.5;
+                const tone = 148 + grain * 48 + (micro - 0.5) * 11;
+                r = tone * 0.96; g = tone * 0.99; b = tone * 1.05;
+                rough = 0.082 + (1.0 - grain) * 0.072 + micro * 0.018;
+                metal = 0.992;
+                h = 0.47 + grain * 0.085 + micro * 0.015;
+              }
+
+              // Authentic Suken (素剣) Horimono engraving
+              if (v > 0.072 && v < 0.172 && u > 0.35 && u < 0.51) {
+                const hv = (v - 0.072) / 0.100;
+                const hu = (u - 0.430) / 0.080;
+                const au = Math.abs(hu);
+                let carve = false;
+                if (hv >= 0.26 && hv <= 0.95) {
+                  const bt = (hv - 0.26) / 0.69;
+                  const bw = bt < 0.72 ? (0.28 + Math.sin(bt * Math.PI) * 0.14) : (0.38 * (1.0 - (bt - 0.72) / 0.28));
+                  if (Math.abs(au - bw) < 0.065 || au < 0.038) carve = true;
+                }
+                if (hv >= 0.215 && hv <= 0.268 && au < 0.68) {
+                  if (Math.abs(hv - 0.242) < 0.014 || (au > 0.52 && au < 0.68)) carve = true;
+                }
+                if (hv >= 0.05 && hv < 0.215) {
+                  const gt = (hv - 0.05) / 0.165;
+                  const gw = 0.14 + Math.sin(gt * Math.PI * 2.0) * 0.11;
+                  if (Math.abs(au - gw) < 0.055 || (gt < 0.22 && au < 0.26)) carve = true;
+                }
+                if (carve) {
+                  r *= 0.40; g *= 0.43; b *= 0.50;
+                  rough = 0.50;
+                  metal = 0.68;
+                  h -= 0.26;
+                }
+              }
+
+              if (yokoteDist < 0.0014) {
+                const yb = 1.0 - yokoteDist / 0.0014;
+                r = Math.min(255, r + yb * 42);
+                g = Math.min(255, g + yb * 42);
+                b = Math.min(255, b + yb * 45);
+                rough = Math.min(0.42, rough + yb * 0.15);
+                h += yb * 0.08;
+              }
+            } else {
+              const brush = valueNoise(u * 260, v * 22);
+              const tone = 216 + brush * 20;
+              r = tone * 0.97; g = tone * 1.0; b = tone * 1.045;
+              rough = 0.042 + brush * 0.032;
+              metal = 1.0;
+              h = 0.50 + brush * 0.02;
+            }
+
+            const sDist = Math.abs(u - 0.55);
+            if (sDist < 0.005) {
+              const sb = 1.0 - sDist / 0.005;
+              r = Math.min(255, r + sb * 28);
+              g = Math.min(255, g + sb * 28);
+              b = Math.min(255, b + sb * 30);
+              rough = Math.max(0.03, rough - sb * 0.03);
+            }
+
+            aImg.data[idx]     = Math.min(255, Math.max(0, Math.round(r)));
+            aImg.data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
+            aImg.data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
+            aImg.data[idx + 3] = 255;
+
+            const rv = Math.min(255, Math.max(0, Math.round(rough * 255)));
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            const mv = Math.min(255, Math.max(0, Math.round(metal * 255)));
+            mImg.data[idx] = mImg.data[idx + 1] = mImg.data[idx + 2] = mv; mImg.data[idx + 3] = 255;
+            hMap[rowOff + x] = h;
+          }
+        }
+
+        aCtx.putImageData(aImg, 0, 0);
+        rCtx.putImageData(rImg, 0, 0);
+        mCtx.putImageData(mImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, W, H, 3.0);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Blade_Tamahagane_4K',
+          map: makeTex(aC, true),
+          normalMap: makeTex(nC, false),
+          normalScale: new THREE.Vector2(0.45, 0.45),
+          roughnessMap: makeTex(rC, false),
+          metalnessMap: makeTex(mC, false),
+          roughness: 1.0,
+          metalness: 1.0,
+          vertexColors: true,
+          envMapIntensity: 1.38
+        });
+      }
+
+      function createGoldMaterial() {
+        const S = 1024;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas');
+        aC.width = rC.width = S; aC.height = rC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const pat = fbm(u * 16, v * 16, 3);
+            const yasurime = Math.sin((v * 340 + u * 44) * Math.PI + pat * 1.6) * 0.5 + 0.5;
+            const microBrush = valueNoise(u * 180, v * 48) * 0.5 + 0.5;
+            const sh = 0.78 + yasurime * 0.13 + pat * 0.10 + (microBrush - 0.5) * 0.05;
+            aImg.data[idx]     = Math.min(255, Math.round(230 * sh));
+            aImg.data[idx + 1] = Math.min(255, Math.round(188 * sh));
+            aImg.data[idx + 2] = Math.min(255, Math.round(102 * sh));
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round((0.18 + (1 - yasurime) * 0.13 + pat * 0.08) * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            hMap[row + x] = 0.5 + yasurime * 0.24 + pat * 0.12 + microBrush * 0.04;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 2.5);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Koshirae_Gold_1K',
+          map: makeTex(aC, true, 2, 2),
+          normalMap: makeTex(nC, false, 2, 2),
+          normalScale: new THREE.Vector2(0.42, 0.42),
+          roughnessMap: makeTex(rC, false, 2, 2),
+          roughness: 1.0,
+          metalness: 0.96,
+          vertexColors: true,
+          envMapIntensity: 1.28
+        });
+      }
+
+      function createSilverMaterial() {
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Koshirae_Silver',
+          color: new THREE.Color(0xe6ecf5),
+          roughness: 0.15,
+          metalness: 0.98,
+          vertexColors: true,
+          envMapIntensity: 1.38
+        });
+      }
+
+      function createBambooMekugiMaterial() {
+        const S = 256;
+        const aC = document.createElement('canvas'); aC.width = aC.height = S;
+        const ctx = aC.getContext('2d'), img = ctx.createImageData(S, S);
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const fiber = Math.sin((u * 90 + fbm(u * 8, v * 18, 2) * 3) * Math.PI) * 0.5 + 0.5;
+            const pore = hash2D(Math.floor(u * 48), Math.floor(v * 48)) > 0.92 ? 0.6 : 1.0;
+            const s = (0.76 + fiber * 0.26) * pore;
+            img.data[idx]     = Math.round(104 * s);
+            img.data[idx + 1] = Math.round(70 * s);
+            img.data[idx + 2] = Math.round(42 * s);
+            img.data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Smoked_Bamboo_Mekugi',
+          map: makeTex(aC, true, 1, 1),
+          roughness: 0.58,
+          metalness: 0.04,
+          vertexColors: true
+        });
+      }
+
+      function createShakudoMaterial() {
+        const S = 1024;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas');
+        aC.width = rC.width = S; aC.height = rC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        const grid = 148;
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const gx = (u * grid) % 1 - 0.5;
+            const gy = (v * grid + (Math.floor(u * grid) % 2) * 0.5) % 1 - 0.5;
+            const dome = Math.max(0, 1.0 - Math.hypot(gx, gy) * 2.38);
+            const pat = fbm(u * 14, v * 14, 3);
+            const sh = 0.65 + dome * 0.38 + pat * 0.24;
+            aImg.data[idx]     = Math.min(255, Math.round(36 * sh));
+            aImg.data[idx + 1] = Math.min(255, Math.round(39 * sh));
+            aImg.data[idx + 2] = Math.min(255, Math.round(56 * sh));
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round((0.23 + (1 - dome) * 0.23 + pat * 0.10) * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            hMap[row + x] = 0.32 + Math.pow(dome, 0.72) * 0.58 + pat * 0.1;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 3.0);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Koshirae_Shakudo_1K',
+          map: makeTex(aC, true, 6, 6),
+          normalMap: makeTex(nC, false, 6, 6),
+          normalScale: new THREE.Vector2(0.68, 0.68),
+          roughnessMap: makeTex(rC, false, 6, 6),
+          roughness: 1.0,
+          metalness: 0.90,
+          vertexColors: true,
+          envMapIntensity: 1.24
+        });
+      }
+
+      function createSamegawaMaterial() {
+        const S = 1024;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas');
+        aC.width = rC.width = S; aC.height = rC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        const cells = 64;
+        const cxArr = new Float32Array(cells * cells), cyArr = new Float32Array(cells * cells);
+        for (let cy = 0; cy < cells; cy++) {
+          for (let cx = 0; cx < cells; cx++) {
+            cxArr[cy * cells + cx] = 0.20 + hash2D(cx * 1.7, cy * 2.3) * 0.60;
+            cyArr[cy * cells + cx] = 0.20 + hash2D(cx * 3.1, cy * 1.9) * 0.60;
+          }
+        }
+        for (let y = 0; y < S; y++) {
+          const fy = (y / S) * cells, cy = Math.floor(fy), row = y * S;
+          for (let x = 0; x < S; x++) {
+            const fx = (x / S) * cells, cx = Math.floor(fx);
+            let minD2 = 9.0;
+            for (let oy = -1; oy <= 1; oy++) {
+              const ny = (cy + oy + cells) % cells;
+              for (let ox = -1; ox <= 1; ox++) {
+                const nx = (cx + ox + cells) % cells;
+                const ci = ny * cells + nx;
+                const dx = fx - (cx + ox + cxArr[ci]);
+                const dy = fy - (cy + oy + cyArr[ci]);
+                const d2 = dx * dx + dy * dy;
+                if (d2 < minD2) minD2 = d2;
+              }
+            }
+            const pearl = Math.max(0, 1.0 - Math.sqrt(minD2) * 1.88);
+            const dome = Math.pow(pearl, 0.50);
+            const idx = (row + x) * 4;
+            aImg.data[idx]     = Math.round(84 + dome * 154);
+            aImg.data[idx + 1] = Math.round(80 + dome * 148);
+            aImg.data[idx + 2] = Math.round(72 + dome * 138);
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round((0.80 - dome * 0.44) * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            hMap[row + x] = dome * 0.96;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 5.2);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Tsuka_Samegawa_1K',
+          map: makeTex(aC, true, 1, 4),
+          normalMap: makeTex(nC, false, 1, 4),
+          normalScale: new THREE.Vector2(1.2, 1.2),
+          roughnessMap: makeTex(rC, false, 1, 4),
+          roughness: 1.0,
+          metalness: 0.05,
+          vertexColors: true
+        });
+      }
+
+      function createSamegawaPearl3DMaterial() {
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Oyatsubu_Pearls_3D',
+          color: new THREE.Color(0xdad1c1),
+          roughness: 0.34,
+          metalness: 0.05,
+          vertexColors: true,
+          envMapIntensity: 1.05
+        });
+      }
+
+      function createSilkItoMaterial() {
+        const S = 1024;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas');
+        aC.width = rC.width = S; aC.height = rC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const chev = Math.abs((u * 4.0) % 1.0 - 0.5) * 2.0;
+            const t1 = Math.sin((v * 210.0 + chev * 24.0) * Math.PI);
+            const t2 = Math.sin((u * 104.0) * Math.PI);
+            const micro = Math.sin((v * 420.0 - u * 64.0) * Math.PI) * 0.14;
+            const w = Math.min(1, Math.max(0, (t1 * 0.72 + t2 * 0.28 + micro) * 0.5 + 0.5));
+            const selvedge = Math.exp(-Math.pow(Math.min(u, 1 - u) / 0.07, 2)) * 0.30;
+            const sh = 0.62 + w * 0.52 + selvedge * 0.24;
+            aImg.data[idx]     = Math.min(255, Math.round(30 * sh));
+            aImg.data[idx + 1] = Math.min(255, Math.round(38 * sh));
+            aImg.data[idx + 2] = Math.min(255, Math.round(58 * sh));
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round((0.56 + (1 - w) * 0.28) * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            hMap[row + x] = w * 0.80 + selvedge;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 4.4);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Tsuka_Ito_1K',
+          map: makeTex(aC, true, 1, 5),
+          normalMap: makeTex(nC, false, 1, 5),
+          normalScale: new THREE.Vector2(1.28, 1.28),
+          roughnessMap: makeTex(rC, false, 1, 5),
+          roughness: 1.0,
+          metalness: 0.07,
+          vertexColors: true
+        });
+      }
+
+      function createUrushiSayaMaterial() {
+        // Ultra-HD 2048x2048 Kuro-roiro Mirror Lacquer + Gold Nashiji / Maki-e Cloud Dust!
+        const S = 2048;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas'), mC = document.createElement('canvas');
+        aC.width = rC.width = mC.width = S; aC.height = rC.height = mC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d'), mCtx = mC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S), mImg = mCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const cloud = fbm(u * 4.8, v * 15.0, 4);
+            const cloudMask = Math.max(0, (cloud - 0.50) * 3.0);
+            const dust = hash2D(Math.floor(u * 780), Math.floor(v * 780));
+            const fleck = (dust > (0.985 - cloudMask * 0.11)) ? Math.min(1, (dust - 0.86) * 5.4) : 0.0;
+
+            let r = 18 + cloud * 22, g = 9 + cloud * 9, b = 11 + cloud * 10;
+            let rough = 0.055 + cloud * 0.032, metal = 0.06;
+
+            if (fleck > 0) {
+              const ga = fleck * (0.50 + cloudMask * 0.50);
+              r += ga * 218; g += ga * 174; b += ga * 76;
+              rough = 0.12; metal = 0.85 * ga;
+            }
+            aImg.data[idx]     = Math.min(255, Math.round(r));
+            aImg.data[idx + 1] = Math.min(255, Math.round(g));
+            aImg.data[idx + 2] = Math.min(255, Math.round(b));
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round(rough * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            const mv = Math.round(metal * 255);
+            mImg.data[idx] = mImg.data[idx + 1] = mImg.data[idx + 2] = mv; mImg.data[idx + 3] = 255;
+            hMap[row + x] = 0.5 + cloud * 0.04 + fleck * 0.035;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0); mCtx.putImageData(mImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 1.4);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Saya_Urushi_2K',
+          map: makeTex(aC, true, 1, 2),
+          normalMap: makeTex(nC, false, 1, 2),
+          normalScale: new THREE.Vector2(0.22, 0.22),
+          roughnessMap: makeTex(rC, false, 1, 2),
+          metalnessMap: makeTex(mC, false, 1, 2),
+          roughness: 1.0,
+          metalness: 1.0,
+          vertexColors: true,
+          envMapIntensity: 1.38
+        });
+      }
+
+      function createStandWoodLacquerMaterial() {
+        // 1024x1024 Hand-rubbed Edo Keyaki / Mahogany Shunkei Lacquer Wood Grain
+        const S = 1024;
+        const aC = document.createElement('canvas'), rC = document.createElement('canvas');
+        aC.width = rC.width = S; aC.height = rC.height = S;
+        const aCtx = aC.getContext('2d'), rCtx = rC.getContext('2d');
+        const aImg = aCtx.createImageData(S, S), rImg = rCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const warp = fbm(u * 4.5, v * 12.0, 3);
+            const ring = Math.sin((u * 26.0 + warp * 5.2) * Math.PI) * 0.5 + 0.5;
+            const fine = valueNoise(u * 160, v * 28) * 0.5 + 0.5;
+            const gVal = ring * 0.72 + fine * 0.28;
+            aImg.data[idx]     = Math.round(24 + gVal * 26);
+            aImg.data[idx + 1] = Math.round(11 + gVal * 12);
+            aImg.data[idx + 2] = Math.round(9 + gVal * 8);
+            aImg.data[idx + 3] = 255;
+            const rv = Math.round((0.36 + (1 - gVal) * 0.16) * 255);
+            rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+            hMap[row + x] = 0.5 + gVal * 0.14;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0); rCtx.putImageData(rImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 1.8);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Stand_Keyaki_Lacquer_1K',
+          map: makeTex(aC, true, 2, 2),
+          normalMap: makeTex(nC, false, 2, 2),
+          normalScale: new THREE.Vector2(0.28, 0.28),
+          roughnessMap: makeTex(rC, false, 2, 2),
+          roughness: 1.0,
+          metalness: 0.08,
+          envMapIntensity: 0.42
+        });
+      }
+
+      function createCrimsonCordMaterial() {
+        const S = 512;
+        const aC = document.createElement('canvas'); aC.width = aC.height = S;
+        const aCtx = aC.getContext('2d'), aImg = aCtx.createImageData(S, S);
+        const hMap = new Float32Array(S * S);
+
+        for (let y = 0; y < S; y++) {
+          const v = y / S, row = y * S;
+          for (let x = 0; x < S; x++) {
+            const u = x / S, idx = (row + x) * 4;
+            const b1 = Math.sin((u * 44 + v * 88) * Math.PI) * 0.5 + 0.5;
+            const b2 = Math.sin((u * 44 - v * 88) * Math.PI) * 0.5 + 0.5;
+            const w = b1 * 0.66 + b2 * 0.34;
+            const s = 0.56 + w * 0.58;
+            aImg.data[idx]     = Math.min(255, Math.round(152 * s));
+            aImg.data[idx + 1] = Math.min(255, Math.round(24 * s));
+            aImg.data[idx + 2] = Math.min(255, Math.round(30 * s));
+            aImg.data[idx + 3] = 255;
+            hMap[row + x] = w;
+          }
+        }
+        aCtx.putImageData(aImg, 0, 0);
+        const nC = bakeSobelNormalCanvas(hMap, S, S, 4.0);
+
+        return new THREE.MeshStandardMaterial({
+          name: 'MAT_Crimson_Cord_512',
+          map: makeTex(aC, true, 1, 14),
+          normalMap: makeTex(nC, false, 1, 14),
+          normalScale: new THREE.Vector2(1.22, 1.22),
+          roughness: 0.70,
+          metalness: 0.06,
+          vertexColors: true
+        });
+      }
+
+      // =========================================================================
+      // 3. GEOMETRY HELPERS
+      // =========================================================================
+      function normalizeForMerge(rawGeo, aoCallback = null) {
+        const g = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo.clone();
+        const pos = g.attributes.position;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) {
+          const uv = new Float32Array(pos.count * 2);
+          for (let i = 0; i < pos.count; i++) {
+            uv[i * 2] = pos.getX(i) * 14.0;
+            uv[i * 2 + 1] = pos.getY(i) * 14.0 + pos.getZ(i) * 14.0;
+          }
+          g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        }
+        if (!g.attributes.color) {
+          const col = new Float32Array(pos.count * 3);
+          for (let i = 0; i < pos.count; i++) {
+            const ao = aoCallback ? aoCallback(pos.getX(i), pos.getY(i), pos.getZ(i)) : 1.0;
+            col[i * 3] = ao; col[i * 3 + 1] = ao; col[i * 3 + 2] = ao;
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        }
+        for (const key of Object.keys(g.attributes)) {
+          if (key !== 'position' && key !== 'normal' && key !== 'uv' && key !== 'color') g.deleteAttribute(key);
+        }
+        return g;
+      }
+
+      function mergeSafe(list) {
+        const clean = list.filter(Boolean).map(g => normalizeForMerge(g));
+        if (!clean.length) return null;
+        const merged = BufferGeometryUtils.mergeGeometries(clean, false);
+        for (const g of clean) g.dispose();
+        return merged;
+      }
+
+      function buildTaperedTube(curve, tubularSegs, radialSegs, radiusFn, scaleX = 1.0) {
+        const frames = curve.computeFrenetFrames(tubularSegs, false);
+        const pos = [], uvs = [], cols = [], rings = [];
+        for (let i = 0; i <= tubularSegs; i++) {
+          const t = i / tubularSegs;
+          const p = curve.getPointAt(t);
+          const N = frames.normals[i], B = frames.binormals[i];
+          const r = Math.max(0.00018, radiusFn(t));
+          const ring = [];
+          for (let j = 0; j <= radialSegs; j++) {
+            const a = (j / radialSegs) * Math.PI * 2;
+            const c = Math.cos(a), s = Math.sin(a);
+            const dx = (N.x * c + B.x * s) * r * scaleX;
+            const dy = (N.y * c + B.y * s) * r;
+            const dz = (N.z * c + B.z * s) * r;
+            const ao = 0.78 + 0.22 * (0.5 + 0.5 * c);
+            ring.push({ x: p.x + dx, y: p.y + dy, z: p.z + dz, u: j / radialSegs, v: t * 3.0, ao });
+          }
+          rings.push(ring);
+        }
+        for (let i = 0; i < tubularSegs; i++) {
+          for (let j = 0; j < radialSegs; j++) {
+            const a = rings[i][j], b = rings[i + 1][j];
+            const c = rings[i + 1][j + 1], d = rings[i][j + 1];
+            for (const pt of [a, b, c, a, c, d]) {
+              pos.push(pt.x, pt.y, pt.z); uvs.push(pt.u, pt.v); cols.push(pt.ao, pt.ao, pt.ao);
+            }
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Reusable 3-strand helical braided cord builder (for both Ude-nuki & Saya Sageo!)
+      function buildHelicalBraidedCord(baseCurve, segs, helixTurns, strandRadius, helixRadius) {
+        const frames = baseCurve.computeFrenetFrames(segs, false);
+        const parts = [];
+        for (let st = 0; st < 3; st++) {
+          const phase = (st / 3) * Math.PI * 2;
+          const hPts = [];
+          for (let k = 0; k <= segs; k++) {
+            const t = k / segs;
+            const p = baseCurve.getPointAt(t);
+            const N = frames.normals[k], B = frames.binormals[k];
+            const ang = t * Math.PI * 2 * helixTurns + phase;
+            hPts.push(new THREE.Vector3(
+              p.x + (N.x * Math.cos(ang) + B.x * Math.sin(ang)) * helixRadius,
+              p.y + (N.y * Math.cos(ang) + B.y * Math.sin(ang)) * helixRadius,
+              p.z + (N.z * Math.cos(ang) + B.z * Math.sin(ang)) * helixRadius
+            ));
+          }
+          parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hPts), segs + 8, strandRadius, 8, false));
+        }
+        return parts;
+      }
+
+      function appendSculptedTassel(tipX, tipY, tipZ, scale, goldParts, cordParts) {
+        const cap = new THREE.CylinderGeometry(0.0031 * scale, 0.0041 * scale, 0.010 * scale, 24);
+        cap.translate(tipX, tipY, tipZ);
+        goldParts.push(normalizeForMerge(cap));
+
+        const capBead = new THREE.TorusGeometry(0.0040 * scale, 0.00065 * scale, 10, 24);
+        capBead.rotateX(Math.PI * 0.5);
+        capBead.translate(tipX, tipY - 0.0046 * scale, tipZ);
+        goldParts.push(normalizeForMerge(capBead));
+
+        for (let fIdx = 0; fIdx < 12; fIdx++) {
+          const fa = (fIdx / 12) * Math.PI * 2;
+          const rTop = 0.0022 * scale, rBot = 0.0048 * scale;
+          const sCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(tipX + Math.cos(fa) * rTop, tipY - 0.004 * scale, tipZ + Math.sin(fa) * rTop),
+            new THREE.Vector3(tipX + Math.cos(fa) * (rTop + 0.0014 * scale), tipY - 0.013 * scale, tipZ + Math.sin(fa) * (rTop + 0.0014 * scale)),
+            new THREE.Vector3(tipX + Math.cos(fa) * rBot, tipY - 0.023 * scale, tipZ + Math.sin(fa) * rBot)
+          ]);
+          cordParts.push(buildTaperedTube(sCurve, 12, 6, (t) => 0.00095 * scale * (1.0 - t * 0.35), 1.0));
+        }
+      }
+
+      // =========================================================================
+      // 4. TACHI KOSHI-ZORI CURVE MATH
+      // =========================================================================
+      const TSUKA_LEN = 0.275;
+      const TSUBA_X = 0.068;
+      const HABAKI_START_X = TSUBA_X + 0.0055;
+      const HABAKI_LEN = 0.036;
+      const HABAKI_END_X = HABAKI_START_X + HABAKI_LEN;
+      const BLADE_LEN = 0.775;
+
+      function curveY(x) {
+        if (x >= HABAKI_START_X) {
+          const u = (x - HABAKI_START_X) / BLADE_LEN;
+          return 0.004 * u + 0.044 * Math.pow(u, 1.72);
+        } else {
+          const u = (HABAKI_START_X - x) / (TSUKA_LEN + 0.06);
+          return -0.003 * u - 0.009 * u * u;
+        }
+      }
+
+      function curveSlope(x) {
+        const eps = 0.0004;
+        return (curveY(x + eps) - curveY(x - eps)) / (2 * eps);
+      }
+
+      function getFrameAtX(x) {
+        const y = curveY(x);
+        const angle = Math.atan(curveSlope(x));
+        const tx = Math.cos(angle), ty = Math.sin(angle);
+        return { x, y, angle, tx, ty, nx: -ty, ny: tx };
+      }
+
+      // =========================================================================
+      // 5. ULTRA-HIGH-POLY BLADE (520 SEGMENTS)
+      // =========================================================================
+      function buildMasterBlade() {
+        const segs = 520;
+        const startX = HABAKI_START_X + 0.002;
+        const totalX = BLADE_LEN + (HABAKI_END_X - startX);
+        const stations = [];
+        let arcLen = 0, prevX = startX, prevY = curveY(startX);
+
+        for (let i = 0; i <= segs; i++) {
+          const uRaw = i / segs;
+          const t = uRaw < 0.68 ? (uRaw / 0.68) * 0.85 : 0.85 + ((uRaw - 0.68) / 0.32) * 0.15;
+          const x = startX + t * totalX;
+          const f = getFrameAtX(x);
+          if (i > 0) arcLen += Math.hypot(x - prevX, f.y - prevY);
+          prevX = x; prevY = f.y;
+
+          const yokoteT = 0.895;
+          const width = 0.0332 - 0.0096 * Math.min(1, t / yokoteT);
+          let halfThick = 0.00395 - 0.00135 * Math.min(1, t / yokoteT);
+          let haOffset = -width * 0.52;
+          const munePeak = width * 0.48;
+
+          if (t > yokoteT) {
+            const kt = (t - yokoteT) / (1.0 - yokoteT);
+            const fukura = Math.pow(kt, 1.50);
+            haOffset = haOffset * (1 - fukura) + munePeak * fukura;
+            halfThick *= Math.max(0.015, 1.0 - Math.pow(kt, 1.20));
+          }
+
+          const span = Math.max(0.0001, munePeak - haOffset);
+          const shinogiY = haOffset + span * 0.635;
+          const muneShoulderY = haOffset + span * 0.915;
+          const muneThick = halfThick * 0.78;
+
+          let bohiDepth = 0, soehiDepth = 0;
+          if (t > 0.052 && t < 0.876) {
+            const fi = Math.min(1, (t - 0.052) / 0.020);
+            const fo = Math.min(1, (0.876 - t) / 0.048);
+            const env = Math.sin(Math.min(fi, fo) * Math.PI * 0.5);
+            bohiDepth = env * halfThick * 0.44;
+            soehiDepth = env * halfThick * 0.26;
+          }
+          const aoBase = t < 0.065 ? 0.66 + 0.34 * (t / 0.065) : 1.0;
+
+          stations.push({
+            t, f, arcLen, haOffset, shinogiY, muneShoulderY, munePeak,
+            halfThick, muneThick, bohiDepth, soehiDepth, aoBase
+          });
+        }
+
+        const totalArc = Math.max(0.0001, arcLen);
+        const pos = [], uvs = [], cols = [];
+
+        function pushStrip(getPts, flip) {
+          const rings = stations.map(st => getPts(st, st.arcLen / totalArc));
+          const rc = rings[0].length;
+          for (let i = 0; i < stations.length - 1; i++) {
+            const r0 = rings[i], r1 = rings[i + 1];
+            for (let j = 0; j < rc - 1; j++) {
+              const a = r0[j], b = r1[j], c = r1[j + 1], d = r0[j + 1];
+              const tri = flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d];
+              for (const p of tri) {
+                pos.push(p.x, p.y, p.z);
+                uvs.push(p.u, p.v);
+                cols.push(p.ao, p.ao, p.ao);
+              }
+            }
+          }
+        }
+
+        const wp = (st, ly, lz, u, v, ao) => ({
+          x: st.f.x + st.f.nx * ly, y: st.f.y + st.f.ny * ly, z: lz, u, v, ao: ao * st.aoBase
+        });
+
+        for (const side of [1, -1]) {
+          const flip = side < 0;
+          pushStrip((st, v) => {
+            const dY = st.shinogiY - st.haOffset;
+            const nikuCurve = [
+              [0.00, 0.00, 0.00], [0.10, 0.21, 0.055], [0.22, 0.41, 0.12],
+              [0.34, 0.58, 0.187], [0.46, 0.72, 0.253], [0.58, 0.83, 0.32],
+              [0.70, 0.91, 0.385], [0.82, 0.96, 0.45], [0.92, 0.99, 0.505],
+              [1.00, 1.00, 0.55]
+            ];
+            return nikuCurve.map(([fy, fz, u]) => wp(st, st.haOffset + dY * fy, side * st.halfThick * fz, u, v, 1.0));
+          }, flip);
+
+          pushStrip((st, v) => {
+            const sm = st.muneShoulderY - st.shinogiY;
+            const z0 = st.halfThick, z1 = st.muneThick;
+            const zm = (z0 + z1) * 0.5;
+            const gAO = st.bohiDepth > 0.0001 ? 0.48 : 0.98;
+            const sAO = st.soehiDepth > 0.0001 ? 0.58 : 0.98;
+            return [
+              wp(st, st.shinogiY,             side * z0,                                         0.55, v, 1.0),
+              wp(st, st.shinogiY + sm * 0.08, side * (z0 * 0.97),                                0.58, v, 0.96),
+              wp(st, st.shinogiY + sm * 0.16, side * Math.max(0.0002, zm - st.soehiDepth * 0.7), 0.61, v, 0.72),
+              wp(st, st.shinogiY + sm * 0.22, side * Math.max(0.0002, zm - st.soehiDepth),       0.63, v, sAO),
+              wp(st, st.shinogiY + sm * 0.28, side * Math.max(0.0002, zm - st.soehiDepth * 0.7), 0.65, v, 0.74),
+              wp(st, st.shinogiY + sm * 0.34, side * (zm * 0.98),                                0.67, v, 0.97),
+              wp(st, st.shinogiY + sm * 0.42, side * Math.max(0.0002, zm - st.bohiDepth * 0.55), 0.70, v, 0.76),
+              wp(st, st.shinogiY + sm * 0.50, side * Math.max(0.0002, zm - st.bohiDepth * 0.92), 0.73, v, 0.56),
+              wp(st, st.shinogiY + sm * 0.62, side * Math.max(0.0002, zm - st.bohiDepth),        0.76, v, gAO),
+              wp(st, st.shinogiY + sm * 0.74, side * Math.max(0.0002, zm - st.bohiDepth * 0.92), 0.79, v, 0.56),
+              wp(st, st.shinogiY + sm * 0.82, side * Math.max(0.0002, zm - st.bohiDepth * 0.55), 0.82, v, 0.76),
+              wp(st, st.shinogiY + sm * 0.90, side * (z1 * 0.98),                                0.85, v, 0.96),
+              wp(st, st.muneShoulderY,        side * z1,                                         0.88, v, 1.0)
+            ];
+          }, flip);
+
+          pushStrip((st, v) => [
+            wp(st, st.muneShoulderY, side * st.muneThick, 0.88, v, 1.0),
+            wp(st, st.munePeak,      0,                   1.00, v, 0.96)
+          ], flip);
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // =========================================================================
+      // 6. 4-TIER SHONAI NIJU-HABAKI & 120-TOOTH SERRATED SEPPA
+      // =========================================================================
+      function buildShonaiHabaki() {
+        const makeTier = (xS, xE, hw, ht, frontScale) => {
+          const f = getFrameAtX((xS + xE) * 0.5);
+          const len = xE - xS;
+          const sh = new THREE.Shape();
+          sh.moveTo(0, -hw);
+          sh.lineTo(ht * 0.82, -hw * 0.42);
+          sh.lineTo(ht, hw * 0.44);
+          sh.lineTo(ht * 0.74, hw * 0.90);
+          sh.lineTo(0, hw);
+          sh.lineTo(-ht * 0.74, hw * 0.90);
+          sh.lineTo(-ht, hw * 0.44);
+          sh.lineTo(-ht * 0.82, -hw * 0.42);
+          sh.closePath();
+
+          const geo = new THREE.ExtrudeGeometry(sh, {
+            depth: len, bevelEnabled: true, bevelThickness: 0.0011, bevelSize: 0.00065, bevelSegments: 6, steps: 3
+          });
+          geo.translate(0, 0, -len * 0.5);
+          const pos = geo.attributes.position;
+          const uvs = new Float32Array(pos.count * 2);
+          for (let i = 0; i < pos.count; i++) {
+            const z = pos.getZ(i);
+            const t = (z + len * 0.5) / len;
+            const sc = 1.0 - t * (1.0 - frontScale);
+            pos.setX(i, pos.getX(i) * sc);
+            pos.setY(i, pos.getY(i) * sc);
+            uvs[i * 2] = t * 1.4;
+            uvs[i * 2 + 1] = (pos.getY(i) / hw) * 0.5 + 0.5;
+          }
+          geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+          geo.rotateY(Math.PI * 0.5);
+          geo.rotateZ(f.angle);
+          geo.translate(f.x, f.y, 0);
+          geo.computeVertexNormals();
+          return geo;
+        };
+
+        const rearShakudo = makeTier(HABAKI_START_X, HABAKI_START_X + 0.0085, 0.0214, 0.0075, 0.96);
+        const neckBead    = makeTier(HABAKI_START_X + 0.0080, HABAKI_START_X + 0.0102, 0.0209, 0.0074, 0.99);
+        const midRimGold  = makeTier(HABAKI_START_X + 0.0098, HABAKI_START_X + 0.0140, 0.0199, 0.0070, 0.97);
+        const frontGold   = makeTier(HABAKI_START_X + 0.0132, HABAKI_END_X, 0.0188, 0.0064, 0.84);
+        return {
+          shakudo: normalizeForMerge(rearShakudo, () => 0.86),
+          gold: mergeSafe([
+            normalizeForMerge(neckBead, () => 0.98),
+            normalizeForMerge(midRimGold, () => 0.93),
+            normalizeForMerge(frontGold, (x) => (x < HABAKI_START_X + 0.016 ? 0.72 : 1.0))
+          ])
+        };
+      }
+
+      function buildSeppa(xPos) {
+        const f = getFrameAtX(xPos);
+        const teeth = 120;
+        const sh = new THREE.Shape();
+        for (let i = 0; i <= teeth * 2; i++) {
+          const a = (i / (teeth * 2)) * Math.PI * 2;
+          const rMod = (i % 2 === 0) ? 1.0 : 0.962;
+          const px = Math.cos(a) * 0.0145 * rMod;
+          const py = Math.sin(a) * 0.0248 * rMod;
+          if (i === 0) sh.moveTo(px, py); else sh.lineTo(px, py);
+        }
+        const geo = new THREE.ExtrudeGeometry(sh, {
+          depth: 0.0019, bevelEnabled: true, bevelThickness: 0.00038, bevelSize: 0.00036, bevelSegments: 4
+        });
+        geo.translate(0, 0, -0.00095);
+        geo.rotateY(Math.PI * 0.5);
+        geo.rotateZ(f.angle);
+        geo.translate(f.x, f.y, 0);
+        geo.computeVertexNormals();
+        return normalizeForMerge(geo, () => 0.89);
+      }
+
+      // =========================================================================
+      // 7. 256-SEG MOKKO-GATA TSUBA (WAVES + SAKURA + SILVER DEWDROPS)
+      // =========================================================================
+      function buildMasterTsuba() {
+        const f = getFrameAtX(TSUBA_X);
+        const pts = 256;
+
+        const outer = new THREE.Shape();
+        for (let i = 0; i <= pts; i++) {
+          const a = (i / pts) * Math.PI * 2;
+          const lobe = 1.0 - 0.084 * Math.pow(Math.cos(2 * a), 4);
+          const px = Math.cos(a) * 0.0402 * lobe;
+          const py = Math.sin(a) * 0.0468 * lobe;
+          if (i === 0) outer.moveTo(px, py); else outer.lineTo(px, py);
+        }
+
+        const holeSpecs = [];
+        for (const side of [1, -1]) {
+          const hole = new THREE.Path(), hPts = [];
+          for (let i = 0; i <= 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            const hx = side * 0.0215 + Math.cos(a) * 0.0056 - side * Math.sin(a) * Math.sin(a) * 0.0020;
+            const hy = Math.sin(a) * 0.0142;
+            if (i === 0) hole.moveTo(hx, hy); else hole.lineTo(hx, hy);
+            if (i < 48) hPts.push(new THREE.Vector3(0, hy, hx));
+          }
+          outer.holes.push(hole);
+          holeSpecs.push(hPts);
+        }
+        for (const ySign of [1, -1]) {
+          const cHole = new THREE.Path(), hPts = [];
+          for (let i = 0; i <= 40; i++) {
+            const a = (i / 40) * Math.PI * 2;
+            const hx = Math.cos(a) * 0.0102;
+            const hy = ySign * 0.0290 + Math.sin(a) * 0.0040;
+            if (i === 0) cHole.moveTo(hx, hy); else cHole.lineTo(hx, hy);
+            if (i < 40) hPts.push(new THREE.Vector3(0, hy, hx));
+          }
+          outer.holes.push(cHole);
+          holeSpecs.push(hPts);
+        }
+
+        const tsubaPlate = new THREE.ExtrudeGeometry(outer, {
+          depth: 0.0048, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0010, bevelSegments: 6
+        });
+        tsubaPlate.translate(0, 0, -0.0024);
+        tsubaPlate.rotateY(Math.PI * 0.5);
+        tsubaPlate.rotateZ(f.angle);
+        tsubaPlate.translate(f.x, f.y, 0);
+        tsubaPlate.computeVertexNormals();
+
+        const sdShape = new THREE.Shape();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const px = Math.cos(a) * 0.0152, py = Math.sin(a) * 0.0258;
+          if (i === 0) sdShape.moveTo(px, py); else sdShape.lineTo(px, py);
+        }
+        const seppaDai = new THREE.ExtrudeGeometry(sdShape, {
+          depth: 0.0070, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 4
+        });
+        seppaDai.translate(0, 0, -0.0035);
+        seppaDai.rotateY(Math.PI * 0.5);
+        seppaDai.rotateZ(f.angle);
+        seppaDai.translate(f.x, f.y, 0);
+        seppaDai.computeVertexNormals();
+
+        const goldParts = [];
+        const silverParts = [];
+
+        const rimPts = [], innerPts = [];
+        for (let i = 0; i < pts; i++) {
+          const a = (i / pts) * Math.PI * 2;
+          const lobe = 1.0 - 0.084 * Math.pow(Math.cos(2 * a), 4);
+          rimPts.push(new THREE.Vector3(0, Math.sin(a) * 0.0470 * lobe, Math.cos(a) * 0.0406 * lobe));
+          innerPts.push(new THREE.Vector3(0, Math.sin(a) * 0.0424 * lobe, Math.cos(a) * 0.0362 * lobe));
+        }
+        const rimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 200, 0.0034, 20, true);
+        rimGeo.rotateZ(f.angle); rimGeo.translate(f.x, f.y, 0);
+        goldParts.push(normalizeForMerge(rimGeo));
+
+        for (const fs of [-1, 1]) {
+          const fil = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerPts, true), 160, 0.00095, 12, true);
+          fil.translate(fs * 0.00355, 0, 0); fil.rotateZ(f.angle); fil.translate(f.x, f.y, 0);
+          goldParts.push(normalizeForMerge(fil));
+        }
+
+        for (const hPts of holeSpecs) {
+          const hRim = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hPts, true), 56, 0.00105, 12, true);
+          for (const fs of [-1, 1]) {
+            const hr = hRim.clone();
+            hr.translate(fs * 0.00305, 0, 0); hr.rotateZ(f.angle); hr.translate(f.x, f.y, 0);
+            goldParts.push(normalizeForMerge(hr));
+          }
+          hRim.dispose();
+        }
+
+        const quadrants = [{ sy: 1, sz: 1 }, { sy: 1, sz: -1 }, { sy: -1, sz: 1 }, { sy: -1, sz: -1 }];
+        for (const q of quadrants) {
+          const wPts = [];
+          for (let i = 0; i <= 32; i++) {
+            const t = i / 32;
+            const ang = 0.2 + t * Math.PI * 2.28;
+            const rad = 0.0110 * (1.0 - t * 0.72);
+            wPts.push(new THREE.Vector3(0, q.sy * (0.0245 + Math.sin(ang) * rad), q.sz * (0.0195 + Math.cos(ang) * rad * 0.92)));
+          }
+          const wTube = buildTaperedTube(new THREE.CatmullRomCurve3(wPts), 64, 14, (t) => 0.00215 * Math.sin(Math.pow(t, 0.60) * Math.PI * 0.92 + 0.08), 0.88);
+
+          const tPts = [];
+          for (let i = 0; i <= 20; i++) {
+            const t = i / 20;
+            const ang = 1.6 + t * Math.PI * 1.48;
+            const rad = 0.0070 * (1.0 - t * 0.64);
+            tPts.push(new THREE.Vector3(0, q.sy * (0.0145 + Math.sin(ang) * rad), q.sz * (0.0280 + Math.cos(ang) * rad)));
+          }
+          const subTube = buildTaperedTube(new THREE.CatmullRomCurve3(tPts), 36, 12, (t) => 0.00155 * Math.sin(t * Math.PI * 0.9 + 0.1), 0.88);
+
+          for (const fs of [-1, 1]) {
+            for (const baseG of [wTube, subTube]) {
+              const g = baseG.clone();
+              g.translate(fs * 0.00435, 0, 0); g.rotateZ(f.angle); g.translate(f.x, f.y, 0);
+              goldParts.push(normalizeForMerge(g));
+            }
+
+            const fy = q.sy * 0.0248, fz = q.sz * 0.0196;
+            for (let p = 0; p < 5; p++) {
+              const pa = (p / 5) * Math.PI * 2 + 0.3;
+              const petal = new THREE.SphereGeometry(0.0019, 14, 10);
+              petal.scale(0.46, 1.28, 0.88);
+              petal.rotateX(pa);
+              petal.translate(fs * 0.00425, fy + Math.cos(pa) * 0.0023, fz + Math.sin(pa) * 0.0023);
+              petal.rotateZ(f.angle); petal.translate(f.x, f.y, 0);
+              goldParts.push(normalizeForMerge(petal));
+
+              const stam = new THREE.SphereGeometry(0.00045, 8, 6);
+              stam.translate(fs * 0.0047, fy + Math.cos(pa + 0.3) * 0.0012, fz + Math.sin(pa + 0.3) * 0.0012);
+              stam.rotateZ(f.angle); stam.translate(f.x, f.y, 0);
+              goldParts.push(normalizeForMerge(stam));
+            }
+            const center = new THREE.SphereGeometry(0.0011, 12, 10);
+            center.translate(fs * 0.0047, fy, fz); center.rotateZ(f.angle); center.translate(f.x, f.y, 0);
+            silverParts.push(normalizeForMerge(center));
+
+            const drops = [
+              [0.0355, 0.0130, 0.00105], [0.0180, 0.0322, 0.00095],
+              [0.0315, 0.0252, 0.00085], [0.0378, 0.0205, 0.00072]
+            ];
+            for (const [dy, dz, dr] of drops) {
+              const dp = new THREE.SphereGeometry(dr, 12, 10);
+              dp.scale(0.62, 1.0, 1.0);
+              dp.translate(fs * 0.00405, q.sy * dy, q.sz * dz);
+              dp.rotateZ(f.angle); dp.translate(f.x, f.y, 0);
+              silverParts.push(normalizeForMerge(dp));
+            }
+          }
+          wTube.dispose();
+          subTube.dispose();
+        }
+
+        return {
+          shakudo: mergeSafe([
+            normalizeForMerge(tsubaPlate, (x, y, z) => (Math.hypot(y - f.y, z) < 0.018 ? 0.68 : 0.96)),
+            normalizeForMerge(seppaDai, () => 0.92)
+          ]),
+          gold: mergeSafe(goldParts),
+          silver: mergeSafe(silverParts)
+        };
+      }
+
+      // =========================================================================
+      // 8. MASTERWORK TSUKA (3D OYATSUBU, 96-STEP HINERI-MAKI, 50-PART RYU DRAGON,
+      //    7-RIBBED KABUTO-GANE & 3-STRAND HELICAL BRAIDED UDE-NUKI)
+      // =========================================================================
+      function buildFlatRibbonBand(centerPoints, surfaceNormals, widthArr, thickArr) {
+        const pos = [], uvs = [], cols = [];
+        const N = centerPoints.length;
+        const prof = [
+          [-0.50, 0.04, 0.00, 0.58],
+          [-0.48, 0.52, 0.07, 0.78],
+          [-0.42, 0.90, 0.16, 0.92],
+          [-0.22, 0.98, 0.33, 0.98],
+          [ 0.00, 1.00, 0.50, 1.00],
+          [ 0.22, 0.98, 0.67, 0.98],
+          [ 0.42, 0.90, 0.84, 0.92],
+          [ 0.48, 0.52, 0.93, 0.78],
+          [ 0.50, 0.04, 1.00, 0.58],
+          [ 0.00, 0.00, 0.50, 0.48]
+        ];
+        const P = prof.length, rings = [];
+        let arc = 0;
+
+        for (let i = 0; i < N; i++) {
+          const cur = centerPoints[i];
+          const prev = centerPoints[(i - 1 + N) % N];
+          const next = centerPoints[(i + 1) % N];
+          if (i > 0) arc += cur.distanceTo(centerPoints[i - 1]);
+          const tang = new THREE.Vector3().subVectors(next, prev).normalize();
+          const norm = surfaceNormals[i].clone().normalize();
+          const bino = new THREE.Vector3().crossVectors(tang, norm).normalize();
+          const orthNorm = new THREE.Vector3().crossVectors(bino, tang).normalize();
+
+          const w = widthArr[i], th = thickArr[i];
+          const ring = [];
+          for (let j = 0; j < P; j++) {
+            const [wf, tf, uVal, aoVal] = prof[j];
+            ring.push({
+              x: cur.x + bino.x * (wf * w) + orthNorm.x * (tf * th),
+              y: cur.y + bino.y * (wf * w) + orthNorm.y * (tf * th),
+              z: cur.z + bino.z * (wf * w) + orthNorm.z * (tf * th),
+              u: uVal, v: arc * 16.0, ao: aoVal
+            });
+          }
+          rings.push(ring);
+        }
+
+        for (let i = 0; i < N; i++) {
+          const r0 = rings[i], r1 = rings[(i + 1) % N];
+          for (let j = 0; j < P; j++) {
+            const jn = (j + 1) % P;
+            const a = r0[j], b = r1[j], c = r1[jn], d = r0[jn];
+            for (const p of [a, b, c, a, c, d]) {
+              pos.push(p.x, p.y, p.z); uvs.push(p.u, p.v); cols.push(p.ao, p.ao, p.ao);
+            }
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      function buildSculptedRyuDragonMenuki(xCenter, sideSign) {
+        const fM = getFrameAtX(xCenter);
+        const goldParts = [];
+        const silverParts = [];
+        const bodyPts = [];
+        for (let k = 0; k <= 28; k++) {
+          const t = k / 28;
+          const lx = (t - 0.5) * 0.040;
+          const ly = Math.sin(t * Math.PI * 2.65) * 0.0054;
+          const lz = sideSign * (0.0119 + Math.sin(t * Math.PI) * 0.0016);
+          bodyPts.push(new THREE.Vector3(lx, ly, lz));
+        }
+        const curve = new THREE.CatmullRomCurve3(bodyPts);
+        goldParts.push(buildTaperedTube(curve, 64, 14, (t) => 0.00062 + 0.00182 * Math.sin(Math.pow(t, 0.68) * Math.PI), 0.78));
+
+        for (let s = 2; s <= 19; s++) {
+          const t = s / 22;
+          const pt = curve.getPointAt(t);
+          const spine = new THREE.ConeGeometry(0.00080, 0.0025, 7);
+          spine.rotateZ(-0.42);
+          spine.translate(pt.x, pt.y + 0.0019, pt.z + sideSign * 0.00045);
+          goldParts.push(spine);
+        }
+
+        const headPt = curve.getPointAt(0.92);
+        const cranium = new THREE.SphereGeometry(0.0027, 14, 10);
+        cranium.scale(1.48, 0.92, 0.68);
+        cranium.translate(headPt.x + 0.0020, headPt.y + 0.0009, headPt.z + sideSign * 0.00065);
+        goldParts.push(cranium);
+
+        const upperJaw = new THREE.CylinderGeometry(0.0010, 0.0017, 0.0040, 10);
+        upperJaw.rotateZ(Math.PI * 0.46);
+        upperJaw.translate(headPt.x + 0.0048, headPt.y + 0.0010, headPt.z + sideSign * 0.00055);
+        goldParts.push(upperJaw);
+
+        const lowerJaw = new THREE.CylinderGeometry(0.00075, 0.0012, 0.0034, 10);
+        lowerJaw.rotateZ(Math.PI * 0.58);
+        lowerJaw.translate(headPt.x + 0.0044, headPt.y - 0.0008, headPt.z + sideSign * 0.00050);
+        goldParts.push(lowerJaw);
+
+        for (const hy of [-1, 1]) {
+          const horn = new THREE.ConeGeometry(0.00055, 0.0038, 8);
+          horn.rotateZ(0.88 * hy);
+          horn.translate(headPt.x + 0.0002, headPt.y + hy * 0.0024, headPt.z + sideSign * 0.00095);
+          goldParts.push(horn);
+
+          const wCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(headPt.x + 0.0055, headPt.y + hy * 0.0009, headPt.z + sideSign * 0.0006),
+            new THREE.Vector3(headPt.x + 0.0030, headPt.y + hy * 0.0032, headPt.z + sideSign * 0.0011),
+            new THREE.Vector3(headPt.x - 0.0008, headPt.y + hy * 0.0042, headPt.z + sideSign * 0.0009)
+          ]);
+          goldParts.push(buildTaperedTube(wCurve, 16, 6, (t) => 0.00038 * (1 - t * 0.72), 1.0));
+        }
+
+        for (const tLimb of [0.34, 0.68]) {
+          const lp = curve.getPointAt(tLimb);
+          const leg = new THREE.SphereGeometry(0.00145, 10, 8);
+          leg.scale(1.3, 0.9, 0.65);
+          leg.translate(lp.x, lp.y - 0.0032, lp.z + sideSign * 0.00045);
+          goldParts.push(leg);
+          for (const ca of [-0.55, 0, 0.55]) {
+            const talon = new THREE.ConeGeometry(0.00035, 0.0018, 6);
+            talon.rotateZ(Math.PI + ca);
+            talon.translate(lp.x + Math.sin(ca) * 0.0012, lp.y - 0.0044, lp.z + sideSign * 0.00055);
+            goldParts.push(talon);
+          }
+        }
+
+        const pearl = new THREE.SphereGeometry(0.00185, 14, 12);
+        pearl.translate(headPt.x + 0.0080, headPt.y - 0.0014, headPt.z + sideSign * 0.00065);
+        silverParts.push(pearl);
+
+        const gMerged = mergeSafe(goldParts);
+        gMerged.rotateZ(fM.angle); gMerged.translate(fM.x, fM.y, 0);
+        const sMerged = mergeSafe(silverParts);
+        sMerged.rotateZ(fM.angle); sMerged.translate(fM.x, fM.y, 0);
+
+        return { gold: gMerged, silver: sMerged };
+      }
+
+      function buildMasterTsuka() {
+        const startX = TSUBA_X - 0.0055;
+        const endX = startX - TSUKA_LEN;
+        const segsX = 80, radial = 56;
+
+        const corePos = [], coreUV = [], coreCol = [], coreRings = [];
+        for (let i = 0; i <= segsX; i++) {
+          const t = i / segsX;
+          const x = startX - t * TSUKA_LEN;
+          const f = getFrameAtX(x);
+          const waist = 1.0 - 0.075 * Math.sin(t * Math.PI);
+          const ry = 0.0185 * waist, rz = 0.0115 * waist;
+          const ring = [];
+          for (let j = 0; j <= radial; j++) {
+            const a = (j / radial) * Math.PI * 2;
+            const ly = Math.sin(a) * ry, lz = Math.cos(a) * rz;
+            const ao = 0.62 + 0.38 * Math.pow(Math.abs(Math.cos(a)), 0.75);
+            ring.push({ x: f.x + f.nx * ly, y: f.y + f.ny * ly, z: lz, u: j / radial, v: t, ao });
+          }
+          coreRings.push(ring);
+        }
+        for (let i = 0; i < segsX; i++) {
+          for (let j = 0; j < radial; j++) {
+            const a = coreRings[i][j], b = coreRings[i + 1][j];
+            const c = coreRings[i + 1][j + 1], d = coreRings[i][j + 1];
+            for (const p of [a, c, b, a, d, c]) {
+              corePos.push(p.x, p.y, p.z); coreUV.push(p.u, p.v); coreCol.push(p.ao, p.ao, p.ao);
+            }
+          }
+        }
+        const samegawaGeo = new THREE.BufferGeometry();
+        samegawaGeo.setAttribute('position', new THREE.Float32BufferAttribute(corePos, 3));
+        samegawaGeo.setAttribute('uv', new THREE.Float32BufferAttribute(coreUV, 2));
+        samegawaGeo.setAttribute('color', new THREE.Float32BufferAttribute(coreCol, 3));
+        samegawaGeo.computeVertexNormals();
+
+        // 3D Sculpted Emperor-Node (Oyatsubu) Ray-Skin Pearls inside diamond windows
+        const pearlParts = [];
+        const wrapCount = 14;
+        const wrapStart = startX - 0.020;
+        const wrapEnd = endX + 0.024;
+        const stepX = (wrapEnd - wrapStart) / wrapCount;
+        for (let w = 0; w < wrapCount - 1; w++) {
+          const dxWin = wrapStart + (w + 1.0) * stepX;
+          const fW = getFrameAtX(dxWin);
+          const tMid = Math.min(1, Math.max(0, (startX - dxWin) / TSUKA_LEN));
+          const waist = 1.0 - 0.075 * Math.sin(tMid * Math.PI);
+          const rz = 0.0114 * waist;
+          for (const side of [1, -1]) {
+            const cluster = [
+              [0, 0, 0.00140, 0.96], [0.0021, 0.0011, 0.00098, 0.85], [-0.0021, 0.0011, 0.00098, 0.85],
+              [0.0021, -0.0011, 0.00098, 0.85], [-0.0021, -0.0011, 0.00098, 0.85],
+              [0, 0.0025, 0.00088, 0.82], [0, -0.0025, 0.00088, 0.82]
+            ];
+            for (let ci = 0; ci < cluster.length; ci++) {
+              const [ox, oy, rad, aoP] = cluster[ci];
+              const jx = (hash2D(w * 7.3 + ci, side * 3.1) - 0.5) * 0.00045;
+              const jy = (hash2D(w * 4.1 + ci, side * 9.7) - 0.5) * 0.00045;
+              const pG = new THREE.SphereGeometry(rad * (0.92 + hash2D(w, ci * 2.3) * 0.16), 10, 8);
+              pG.scale(1.0, 1.0, 0.54);
+              pG.translate(ox + jx, oy + jy, side * (rz + 0.00005));
+              pG.rotateZ(fW.angle);
+              pG.translate(fW.x, fW.y, 0);
+              pearlParts.push(normalizeForMerge(pG, () => aoP));
+            }
+          }
+        }
+
+        // 96-Step Hineri-maki Silk Ribbon Wrap
+        const itoParts = [];
+        const ribbonSteps = 96;
+        for (let w = 0; w < wrapCount; w++) {
+          const cx = wrapStart + (w + 0.5) * stepX;
+          for (const dir of [-1, 1]) {
+            const pts = [], norms = [], widths = [], thicks = [];
+            for (let s = 0; s < ribbonSteps; s++) {
+              const ang = (s / ribbonSteps) * Math.PI * 2;
+              const xHere = cx + Math.sin(ang) * Math.abs(stepX) * 0.52 * dir;
+              const tMid = Math.min(1, Math.max(0, (startX - xHere) / TSUKA_LEN));
+              const waist = 1.0 - 0.075 * Math.sin(tMid * Math.PI);
+              const ry = 0.0186 * waist, rz = 0.0116 * waist;
+              const f = getFrameAtX(xHere);
+
+              const crossW = Math.pow(Math.abs(Math.cos(ang)), 6);
+              const altDir = ((w % 2 === 0) ? 1 : -1) * dir;
+              const overlapLift = (altDir > 0 ? 0.00188 : 0.00010) * crossW;
+              const wVal = 0.0094 * (1.0 - 0.34 * crossW);
+              const tVal = 0.00185 * (1.0 + 0.32 * crossW);
+
+              const ly = Math.sin(ang) * (ry + 0.0003);
+              const lz = Math.cos(ang) * (rz + 0.0003 + overlapLift);
+              pts.push(new THREE.Vector3(f.x + f.nx * ly, f.y + f.ny * ly, lz));
+              norms.push(new THREE.Vector3(f.nx * Math.sin(ang) / ry, f.ny * Math.sin(ang) / ry, Math.cos(ang) / rz).normalize());
+              widths.push(wVal); thicks.push(tVal);
+            }
+            itoParts.push(buildFlatRibbonBand(pts, norms, widths, thicks));
+          }
+        }
+
+        for (const anchorX of [wrapStart + 0.0035, wrapEnd - 0.0035]) {
+          const pts = [], norms = [], widths = [], thicks = [];
+          const f = getFrameAtX(anchorX);
+          const tMid = Math.min(1, Math.max(0, (startX - anchorX) / TSUKA_LEN));
+          const waist = 1.0 - 0.075 * Math.sin(tMid * Math.PI);
+          const ry = 0.0189 * waist, rz = 0.0119 * waist;
+          for (let s = 0; s < 56; s++) {
+            const ang = (s / 56) * Math.PI * 2;
+            pts.push(new THREE.Vector3(f.x + f.nx * Math.sin(ang) * ry, f.y + f.ny * Math.sin(ang) * ry, Math.cos(ang) * rz));
+            norms.push(new THREE.Vector3(f.nx * Math.sin(ang) / ry, f.ny * Math.sin(ang) / ry, Math.cos(ang) / rz).normalize());
+            widths.push(0.0078); thicks.push(0.0019);
+          }
+          itoParts.push(buildFlatRibbonBand(pts, norms, widths, thicks));
+        }
+
+        const shakudoParts = [], goldParts = [], silverParts = [], cordParts = [];
+
+        const fFuchi = getFrameAtX(startX - 0.011);
+        const fuchiBody = new THREE.CylinderGeometry(0.0198, 0.0206, 0.021, 72);
+        fuchiBody.scale(1.0, 1.0, 0.65);
+        fuchiBody.rotateZ(Math.PI * 0.5 + fFuchi.angle);
+        fuchiBody.translate(fFuchi.x, fFuchi.y, 0);
+        shakudoParts.push(normalizeForMerge(fuchiBody));
+
+        for (const ox of [-0.0088, 0.0088]) {
+          const ring = new THREE.TorusGeometry(0.0204, 0.00145, 16, 72);
+          ring.scale(0.65, 1.0, 1.0);
+          ring.rotateY(Math.PI * 0.5);
+          ring.rotateZ(fFuchi.angle);
+          ring.translate(fFuchi.x + ox, fFuchi.y, 0);
+          goldParts.push(normalizeForMerge(ring));
+        }
+
+        for (const side of [1, -1]) {
+          for (let p = 0; p < 10; p++) {
+            const pa = (p / 10) * Math.PI * 2;
+            const pet = new THREE.SphereGeometry(0.0012, 10, 8);
+            pet.scale(1.25, 0.85, 0.45);
+            pet.rotateZ(pa);
+            pet.translate(Math.cos(pa) * 0.0025, Math.sin(pa) * 0.0025, side * 0.0135);
+            pet.rotateZ(fFuchi.angle);
+            pet.translate(fFuchi.x, fFuchi.y, 0);
+            goldParts.push(normalizeForMerge(pet));
+          }
+          const fCore = new THREE.SphereGeometry(0.0011, 10, 8);
+          fCore.scale(1, 1, 0.5);
+          fCore.translate(0, 0, side * 0.0138);
+          fCore.rotateZ(fFuchi.angle);
+          fCore.translate(fFuchi.x, fFuchi.y, 0);
+          silverParts.push(normalizeForMerge(fCore));
+        }
+
+        // Fluted 7-Ribbed Sujikabuto Kabuto-gane Pommel
+        const fPommel = getFrameAtX(endX + 0.011);
+        const kashiraCollar = new THREE.CylinderGeometry(0.0195, 0.0204, 0.026, 72);
+        kashiraCollar.scale(1.0, 1.0, 0.65);
+        kashiraCollar.rotateZ(Math.PI * 0.5 + fPommel.angle);
+        kashiraCollar.translate(fPommel.x, fPommel.y, 0);
+        shakudoParts.push(normalizeForMerge(kashiraCollar));
+
+        const kashiraDome = new THREE.SphereGeometry(0.0198, 56, 36);
+        kashiraDome.scale(0.95, 1.0, 0.65);
+        kashiraDome.rotateZ(fPommel.angle);
+        kashiraDome.translate(fPommel.x - 0.012, fPommel.y, 0);
+        shakudoParts.push(normalizeForMerge(kashiraDome));
+
+        for (const ox of [0.0115, -0.0115]) {
+          const pBand = new THREE.TorusGeometry(0.0204, 0.00155, 16, 72);
+          pBand.scale(0.65, 1.0, 1.0);
+          pBand.rotateY(Math.PI * 0.5);
+          pBand.rotateZ(fPommel.angle);
+          pBand.translate(fPommel.x + ox, fPommel.y, 0);
+          goldParts.push(normalizeForMerge(pBand));
+        }
+
+        const rxD = 0.0188, ryD = 0.0199, rzD = 0.0129;
+        for (let r = -3; r <= 3; r++) {
+          const ribPts = [];
+          const phi = r * 0.285;
+          for (let k = 0; k <= 36; k++) {
+            const theta = (k / 36) * Math.PI - Math.PI * 0.5;
+            const cT = Math.cos(theta), sT = Math.sin(theta);
+            ribPts.push(new THREE.Vector3(-0.012 - rxD * cT * Math.cos(phi), ryD * sT, rzD * cT * Math.sin(phi)));
+          }
+          const radRib = r === 0 ? 0.00160 : (Math.abs(r) === 1 ? 0.00105 : 0.00082);
+          const rib = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 44, radRib, 14, false);
+          rib.rotateZ(fPommel.angle); rib.translate(fPommel.x, fPommel.y, 0);
+          goldParts.push(normalizeForMerge(rib));
+        }
+
+        for (const side of [1, -1]) {
+          for (let p = 0; p < 12; p++) {
+            const pa = (p / 12) * Math.PI * 2;
+            const pet = new THREE.SphereGeometry(0.0014, 12, 8);
+            pet.scale(1.30, 0.80, 0.44);
+            pet.rotateZ(pa);
+            pet.translate(Math.cos(pa) * 0.0033, Math.sin(pa) * 0.0033, side * 0.0134);
+            pet.rotateZ(fPommel.angle); pet.translate(fPommel.x, fPommel.y, 0);
+            goldParts.push(normalizeForMerge(pet));
+          }
+          const core = new THREE.SphereGeometry(0.00145, 12, 10);
+          core.scale(1, 1, 0.52);
+          core.translate(0, 0, side * 0.0138);
+          core.rotateZ(fPommel.angle); core.translate(fPommel.x, fPommel.y, 0);
+          silverParts.push(normalizeForMerge(core));
+        }
+
+        const saruteBase = new THREE.TorusGeometry(0.0044, 0.0011, 12, 28);
+        saruteBase.rotateY(Math.PI * 0.5); saruteBase.rotateZ(fPommel.angle);
+        saruteBase.translate(fPommel.x - 0.030, fPommel.y - 0.0005, 0);
+        goldParts.push(normalizeForMerge(saruteBase));
+
+        const saruteLug = new THREE.CylinderGeometry(0.0032, 0.0042, 0.0085, 24);
+        saruteLug.rotateZ(Math.PI * 0.5 + fPommel.angle);
+        saruteLug.translate(fPommel.x - 0.032, fPommel.y - 0.001, 0);
+        goldParts.push(normalizeForMerge(saruteLug));
+
+        const saruteRing = new THREE.TorusGeometry(0.0094, 0.0021, 18, 48);
+        saruteRing.rotateZ(fPommel.angle);
+        saruteRing.translate(fPommel.x - 0.042, fPommel.y - 0.002, 0);
+        goldParts.push(normalizeForMerge(saruteRing));
+
+        const rx = fPommel.x - 0.048, ry = fPommel.y - 0.004;
+        for (const dxOff of [-0.0065, 0.0065]) {
+          const baseCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(rx, ry, 0),
+            new THREE.Vector3(rx - 0.012 + dxOff * 0.5, ry - 0.025, dxOff * 0.8),
+            new THREE.Vector3(rx - 0.010 + dxOff, ry - 0.062, dxOff * 1.1)
+          ]);
+          cordParts.push(...buildHelicalBraidedCord(baseCurve, 48, 8, 0.00125, 0.00115));
+          appendSculptedTassel(rx - 0.010 + dxOff, ry - 0.066, dxOff * 1.1, 1.0, goldParts, cordParts);
+        }
+
+        const dr1 = buildSculptedRyuDragonMenuki(startX - 0.090,  1);
+        const dr2 = buildSculptedRyuDragonMenuki(startX - 0.148, -1);
+        goldParts.push(dr1.gold, dr2.gold);
+        silverParts.push(dr1.silver, dr2.silver);
+
+        const fPin = getFrameAtX(startX - 0.056);
+        const pin = new THREE.CylinderGeometry(0.00235, 0.00215, 0.0246, 20);
+        pin.rotateX(Math.PI * 0.5);
+        pin.translate(fPin.x, fPin.y, 0);
+
+        return {
+          samegawa: normalizeForMerge(samegawaGeo),
+          pearls: mergeSafe(pearlParts),
+          ito: mergeSafe(itoParts),
+          shakudo: mergeSafe(shakudoParts),
+          gold: mergeSafe(goldParts),
+          silver: mergeSafe(silverParts),
+          cord: mergeSafe(cordParts),
+          mekugi: normalizeForMerge(pin)
+        };
+      }
+
+      // =========================================================================
+      // 9. ULTRA-HIGH-POLY 2K MAKI-E SAYA + 3-STRAND HELICAL BRAIDED SAGEO
+      // =========================================================================
+      function buildMasterSaya() {
+        const startX = HABAKI_START_X - 0.002;
+        const totalLen = BLADE_LEN + HABAKI_LEN + 0.028;
+        const segsX = 180, radial = 64;
+        const pos = [], uvs = [], cols = [], rings = [];
+
+        for (let i = 0; i <= segsX; i++) {
+          const t = i / segsX;
+          const x = startX + t * totalLen;
+          const f = getFrameAtX(x);
+          const ry = 0.0218 - 0.0028 * t, rz = 0.0124 - 0.0018 * t;
+          const ring = [];
+          for (let j = 0; j <= radial; j++) {
+            const a = (j / radial) * Math.PI * 2;
+            const ly = Math.sin(a) * ry, lz = Math.cos(a) * rz;
+            const ao = 0.72 + 0.28 * Math.pow(Math.abs(Math.cos(a)), 0.7);
+            ring.push({ x: f.x + f.nx * ly, y: f.y + f.ny * ly, z: lz, u: j / radial, v: t, ao });
+          }
+          rings.push(ring);
+        }
+        for (let i = 0; i < segsX; i++) {
+          for (let j = 0; j < radial; j++) {
+            const a = rings[i][j], b = rings[i + 1][j];
+            const c = rings[i + 1][j + 1], d = rings[i][j + 1];
+            for (const p of [a, b, c, a, c, d]) {
+              pos.push(p.x, p.y, p.z); uvs.push(p.u, p.v); cols.push(p.ao, p.ao, p.ao);
+            }
+          }
+        }
+        const sayaBody = new THREE.BufferGeometry();
+        sayaBody.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        sayaBody.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        sayaBody.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        sayaBody.computeVertexNormals();
+
+        const goldParts = [], silverParts = [], shakudoParts = [], cordParts = [];
+
+        function addTwoToneBand(tPos, len, withRing, withKiku = false) {
+          const f = getFrameAtX(startX + tPos * totalLen);
+          const ry = 0.0226 - 0.0028 * tPos, rz = 0.0132 - 0.0018 * tPos;
+
+          const shGeo = new THREE.CylinderGeometry(ry, ry, len, 64);
+          shGeo.scale(1.0, 1.0, rz / ry);
+          shGeo.rotateZ(Math.PI * 0.5 + f.angle);
+          shGeo.translate(f.x, f.y, 0);
+          shakudoParts.push(normalizeForMerge(shGeo));
+
+          // Double beaded gold borders at both edges of each fitting band
+          for (const sgn of [-1, 1]) {
+            for (const sub of [0, -sgn * 0.0026]) {
+              const gRing = new THREE.TorusGeometry(ry + 0.0007, sub === 0 ? 0.0018 : 0.0011, 14, 64);
+              gRing.scale(rz / ry, 1.0, 1.0);
+              gRing.rotateY(Math.PI * 0.5);
+              gRing.rotateZ(f.angle);
+              gRing.translate(f.x + (sgn * len * 0.48 + sub) * f.tx, f.y + (sgn * len * 0.48 + sub) * f.ty, 0);
+              goldParts.push(normalizeForMerge(gRing));
+            }
+          }
+
+          if (withKiku) {
+            for (const side of [1, -1]) {
+              for (let p = 0; p < 10; p++) {
+                const pa = (p / 10) * Math.PI * 2;
+                const pet = new THREE.SphereGeometry(0.0011, 10, 8);
+                pet.scale(1.2, 0.85, 0.45);
+                pet.rotateZ(pa);
+                pet.translate(Math.cos(pa) * 0.0024, Math.sin(pa) * 0.0024, side * (rz + 0.0005));
+                pet.rotateZ(f.angle); pet.translate(f.x, f.y, 0);
+                goldParts.push(normalizeForMerge(pet));
+              }
+              const sc = new THREE.SphereGeometry(0.0010, 10, 8);
+              sc.scale(1, 1, 0.5);
+              sc.translate(0, 0, side * (rz + 0.0008));
+              sc.rotateZ(f.angle); sc.translate(f.x, f.y, 0);
+              silverParts.push(normalizeForMerge(sc));
+            }
+          }
+
+          if (withRing) {
+            const lug = new THREE.CylinderGeometry(0.0046, 0.0056, 0.012, 24);
+            lug.rotateZ(f.angle);
+            lug.translate(f.x + f.nx * (ry + 0.005), f.y + f.ny * (ry + 0.005), 0);
+            goldParts.push(normalizeForMerge(lug));
+
+            const ring = new THREE.TorusGeometry(0.0125, 0.0023, 18, 48);
+            ring.rotateZ(f.angle);
+            ring.translate(f.x + f.nx * (ry + 0.0175), f.y + f.ny * (ry + 0.0175), 0);
+            goldParts.push(normalizeForMerge(ring));
+          }
+        }
+
+        addTwoToneBand(0.022, 0.036, false, true);  // Koiguchi with Kiku crest
+        addTwoToneBand(0.160, 0.034, true, false);  // Ichi-no-ashi
+        addTwoToneBand(0.360, 0.034, true, false);  // Ni-no-ashi
+        addTwoToneBand(0.615, 0.026, false, true);  // Seme-gane with Kiku crest
+        addTwoToneBand(0.955, 0.044, false, true);  // Kojiri collar with Kiku crest
+
+        // Inlaid Golden Crescent-Moon Kamon Medallions + Silver Star Dots along Saya
+        for (const tM of [0.26, 0.50, 0.78]) {
+          const f = getFrameAtX(startX + tM * totalLen);
+          const rz = 0.0125 - 0.0018 * tM;
+          for (const side of [1, -1]) {
+            const outerR = new THREE.TorusGeometry(0.0078, 0.00095, 12, 36);
+            outerR.translate(0, 0, side * (rz + 0.0003));
+            outerR.rotateZ(f.angle); outerR.translate(f.x, f.y, 0);
+            goldParts.push(normalizeForMerge(outerR));
+
+            const innerArc = new THREE.TorusGeometry(0.0046, 0.00080, 12, 28, Math.PI * 1.35);
+            innerArc.rotateZ(0.65);
+            innerArc.translate(0, 0, side * (rz + 0.00035));
+            innerArc.rotateZ(f.angle); innerArc.translate(f.x, f.y, 0);
+            goldParts.push(normalizeForMerge(innerArc));
+
+            const star = new THREE.SphereGeometry(0.00095, 10, 8);
+            star.scale(1, 1, 0.5);
+            star.translate(0.0012, 0.0006, side * (rz + 0.0004));
+            star.rotateZ(f.angle); star.translate(f.x, f.y, 0);
+            silverParts.push(normalizeForMerge(star));
+          }
+        }
+
+        // Fluted Gold Kojiri Dome Cap
+        const fEnd = getFrameAtX(startX + totalLen);
+        const cap = new THREE.SphereGeometry(0.0196, 48, 28);
+        cap.scale(0.95, 1.0, 0.56);
+        cap.rotateZ(fEnd.angle); cap.translate(fEnd.x, fEnd.y, 0);
+        goldParts.push(normalizeForMerge(cap));
+
+        // True 3-Strand Helical Braided Crimson Sageo + Fluted Gold Tsuyu Caps + 12-Strand Silk Tassels
+        const fA1 = getFrameAtX(startX + 0.16 * totalLen);
+        const fA2 = getFrameAtX(startX + 0.36 * totalLen);
+        const sageoCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(fA1.x - 0.018, fA1.y - 0.032, 0.0245),
+          new THREE.Vector3(fA1.x - 0.006, fA1.y + 0.018, 0.0170),
+          new THREE.Vector3(fA1.x, fA1.y + 0.041, 0.0),
+          new THREE.Vector3((fA1.x + fA2.x) * 0.5, (fA1.y + fA2.y) * 0.5 + 0.013, 0.0230),
+          new THREE.Vector3(fA2.x, fA2.y + 0.041, 0.0),
+          new THREE.Vector3(fA2.x + 0.008, fA2.y + 0.014, 0.0210),
+          new THREE.Vector3(fA2.x + 0.019, fA2.y - 0.014, 0.0285)
+        ]);
+        cordParts.push(...buildHelicalBraidedCord(sageoCurve, 120, 24, 0.00165, 0.00150));
+
+        // Hanging tassels completely clear above the Katana-kake crossbar
+        appendSculptedTassel(fA1.x - 0.018, fA1.y - 0.037, 0.0245, 1.05, goldParts, cordParts);
+        appendSculptedTassel(fA2.x + 0.019, fA2.y - 0.018, 0.0285, 1.05, goldParts, cordParts);
+
+        return {
+          urushi: normalizeForMerge(sayaBody),
+          gold: mergeSafe(goldParts),
+          silver: mergeSafe(silverParts),
+          shakudo: mergeSafe(shakudoParts),
+          cord: mergeSafe(cordParts)
+        };
+      }
+
+      // =========================================================================
+      // 10. MUSEUM-GRADE EDO CURVED KEYAKI-LACQUER KATANA-KAKE STAND
+      // =========================================================================
+      function buildEdoKatanaKake(woodMat) {
+        const group = new THREE.Group();
+        group.name = 'Edo_Katana_Kake';
+
+        const velvetMat = new THREE.MeshStandardMaterial({
+          color: 0x62121a, roughness: 0.90, metalness: 0.04, envMapIntensity: 0.35
+        });
+        const standGoldMat = new THREE.MeshStandardMaterial({
+          color: 0xe2bc72, roughness: 0.22, metalness: 0.96, envMapIntensity: 1.32
+        });
+
+        // Curved Stepped Plinth Base + Inlaid Gold Trim Molding
+        const baseSh = new THREE.Shape();
+        baseSh.moveTo(-0.275, -0.092); baseSh.lineTo(0.275, -0.092);
+        baseSh.lineTo(0.295, -0.068);  baseSh.lineTo(0.295, 0.068);
+        baseSh.lineTo(0.275, 0.092);   baseSh.lineTo(-0.275, 0.092);
+        baseSh.lineTo(-0.295, 0.068);  baseSh.lineTo(-0.295, -0.068);
+        baseSh.closePath();
+
+        const baseGeo = new THREE.ExtrudeGeometry(baseSh, {
+          depth: 0.028, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 6
+        });
+        baseGeo.rotateX(Math.PI * 0.5);
+        const baseMesh = new THREE.Mesh(baseGeo, woodMat);
+        baseMesh.position.set(0.39, -0.232, -0.018);
+        baseMesh.castShadow = true; baseMesh.receiveShadow = true;
+        group.add(baseMesh);
+
+        // Subtle recessed gold inlay border around the plinth top edge
+        const trimPts = [
+          new THREE.Vector3(-0.268, -0.228, -0.104), new THREE.Vector3(0.268, -0.228, -0.104),
+          new THREE.Vector3(0.286, -0.228, -0.082),  new THREE.Vector3(0.286, -0.228, 0.046),
+          new THREE.Vector3(0.268, -0.228, 0.068),   new THREE.Vector3(-0.268, -0.228, 0.068),
+          new THREE.Vector3(-0.286, -0.228, 0.046),  new THREE.Vector3(-0.286, -0.228, -0.082)
+        ];
+        const trimMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trimPts, true, 'catmullrom', 0.15), 140, 0.0014, 10, true),
+          standGoldMat
+        );
+        trimMesh.position.set(0.39, 0, 0);
+        group.add(trimMesh);
+
+        // High-Segment Sculpted S-Curved Uprights
+        function makeUpright(xPos) {
+          const sh = new THREE.Shape();
+          sh.moveTo(-0.032, -0.232);
+          sh.bezierCurveTo(-0.026, -0.140, -0.022, -0.060, -0.019, 0.012);
+          sh.lineTo(0.019, 0.012);
+          sh.bezierCurveTo(0.022, -0.060, 0.026, -0.140, 0.032, -0.232);
+          sh.closePath();
+
+          const geo = new THREE.ExtrudeGeometry(sh, {
+            depth: 0.022, bevelEnabled: true, bevelThickness: 0.0038, bevelSize: 0.0038, bevelSegments: 6
+          });
+          geo.translate(0, 0, -0.011);
+          const m = new THREE.Mesh(geo, woodMat);
+          m.position.set(xPos, 0, -0.018);
+          m.castShadow = true; m.receiveShadow = true;
+          group.add(m);
+
+          const swordY = curveY(xPos) - 0.024;
+          const sayaY  = curveY(xPos + 0.04) - 0.130 - 0.024;
+          for (const [cy, cz] of [[swordY, 0.0], [sayaY, -0.052]]) {
+            const crGeo = new THREE.TorusGeometry(0.0185, 0.0068, 16, 36, Math.PI);
+            crGeo.rotateZ(Math.PI);
+            const cr = new THREE.Mesh(crGeo, woodMat);
+            cr.position.set(xPos, cy + 0.013, cz);
+            cr.castShadow = true;
+            group.add(cr);
+
+            const velGeo = new THREE.TorusGeometry(0.0145, 0.0042, 14, 32, Math.PI * 0.92);
+            velGeo.rotateZ(Math.PI + 0.12);
+            const vel = new THREE.Mesh(velGeo, velvetMat);
+            vel.position.set(xPos, cy + 0.014, cz);
+            group.add(vel);
+          }
+        }
+        makeUpright(0.22);
+        makeUpright(0.56);
+
+        // Arched Crossbar + Gleaming Golden Crescent-Moon Kamon Crest (both front & back)
+        const beamSh = new THREE.Shape();
+        beamSh.moveTo(-0.18, -0.014);
+        beamSh.quadraticCurveTo(0, -0.004, 0.18, -0.014);
+        beamSh.lineTo(0.18, 0.014);
+        beamSh.quadraticCurveTo(0, 0.022, -0.18, 0.014);
+        beamSh.closePath();
+        const beamGeo = new THREE.ExtrudeGeometry(beamSh, {
+          depth: 0.014, bevelEnabled: true, bevelThickness: 0.0028, bevelSize: 0.0028, bevelSegments: 5
+        });
+        beamGeo.translate(0, 0, -0.007);
+        const beam = new THREE.Mesh(beamGeo, woodMat);
+        beam.position.set(0.39, -0.182, -0.015);
+        beam.castShadow = true; beam.receiveShadow = true;
+        group.add(beam);
+
+        for (const zMon of [-0.003, -0.027]) {
+          const mon1 = new THREE.Mesh(new THREE.TorusGeometry(0.0175, 0.0021, 16, 48), standGoldMat);
+          mon1.position.set(0.39, -0.182, zMon);
+          group.add(mon1);
+          const mon2 = new THREE.Mesh(new THREE.TorusGeometry(0.0102, 0.0017, 16, 36, Math.PI * 1.32), standGoldMat);
+          mon2.rotation.z = 0.7;
+          mon2.position.set(0.39, -0.182, zMon);
+          group.add(mon2);
+        }
+
+        return group;
+      }
+
+      // =========================================================================
+      // 11. BRIGHT MUSEUM GALLERY SCENE, LIGHTING & TELEMETRY
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x05060b);
+      scene.fog = new THREE.FogExp2(0x05060b, 0.24);
+
+      const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.012, 40);
+      camera.position.set(0.31, 0.12, 1.34);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 0.075;
+      controls.maxDistance = 3.2;
+      controls.target.set(0.31, -0.03, 0);
+      controls.update();
+
+      // Museum Dark-Room Chiaroscuro PMREM: deep dark void + crisp focused softbox strips
+      // Gives dramatic dark luxury atmosphere while making every steel, gold, Shakudo & lacquer detail gleam!
+      function buildStudioEnv() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x06080e);
+
+        const addStrip = (w, h, col, pos, tgt = [0.25, 0, 0]) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(...col), side: THREE.DoubleSide })
+          );
+          m.position.set(...pos);
+          m.lookAt(...tgt);
+          envScene.add(m);
+        };
+
+        // Crisp overhead gallery light strip to glide along the blade's Shinogi & Hamon
+        addStrip(18, 1.5, [4.6, 4.8, 5.2], [0.25, 5.2, 2.2]);
+        // Sculpted front-left museum fill strip so dark Shakudo, silk Ito & Urushi Saya read crisply
+        addStrip(11, 3.2, [2.2, 2.35, 2.65], [-3.6, 1.1, 4.6]);
+        // Warm golden museum bounce strip underneath for Yakiba, Maki-e dust & gold reliefs
+        addStrip(12, 1.6, [2.8, 1.85, 1.0], [3.6, -2.9, 3.4]);
+        // Cool indigo backlight strip for razor metallic silhouette separation
+        addStrip(15, 1.1, [1.6, 2.5, 4.5], [-1.5, 2.8, -5.2]);
+        // Subtle right kicker strip
+        addStrip(6,  3.2, [1.7, 1.8, 2.0], [5.8, 0.7, 2.0]);
+
+        const rt = pmrem.fromScene(envScene, 0.030);
+        pmrem.dispose();
+        return rt.texture;
+      }
+
+      scene.environment = buildStudioEnv();
+
+      // Restrained ambient lift so dark surfaces never crush to pure black, while keeping deep mood
+      scene.add(new THREE.HemisphereLight(0xa8c2e8, 0x221a15, 0.68));
+
+      // Focused Museum Display Track Spotlight (creates dramatic light pool on sword & stand, dark edges!)
+      const heroSpot = new THREE.SpotLight(0xfff9ef, 7.5, 7.0, Math.PI * 0.26, 0.68, 1.35);
+      heroSpot.position.set(0.42, 1.75, 1.85);
+      heroSpot.target.position.set(0.30, -0.04, 0.0);
+      heroSpot.castShadow = true;
+      heroSpot.shadow.mapSize.set(2048, 2048);
+      heroSpot.shadow.camera.near = 0.4;
+      heroSpot.shadow.camera.far = 6.5;
+      heroSpot.shadow.bias = -0.0003;
+      scene.add(heroSpot);
+      scene.add(heroSpot.target);
+
+      // Dedicated Front-Left Detail Fill (reveals Tsuka silk weave, 3D Samegawa, Shakudo Nanako-ji & Saya)
+      const detailFill = new THREE.DirectionalLight(0xcde0ff, 1.15);
+      detailFill.position.set(-1.6, 0.85, 2.3);
+      scene.add(detailFill);
+
+      // Crisp Cool Rim Light for razor blade & silhouette separation against dark void
+      const rimLight = new THREE.DirectionalLight(0x82b6ff, 1.95);
+      rimLight.position.set(-1.5, 1.35, -2.3);
+      scene.add(rimLight);
+
+      // Warm Golden Under-Accent Light for Hamon frost, gold relief & Maki-e shimmer
+      const warmAccent = new THREE.PointLight(0xffaa62, 0.92, 4.8, 2.0);
+      warmAccent.position.set(0.45, -0.34, 1.28);
+      scene.add(warmAccent);
+
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.16, 0.34, 0.94);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+
+      // Deep Matte Obsidian Stage Floor (catches only the focused hero spotlight pool & crisp shadow!)
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 18),
+        new THREE.MeshStandardMaterial({ color: 0x06080d, roughness: 0.86, metalness: 0.10, envMapIntensity: 0.22 })
+      );
+      floor.rotation.x = -Math.PI * 0.5;
+      floor.position.set(0.32, -0.262, 0);
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Build Ultra-HD Materials
+      const mats = {
+        blade: createBladeMaterial(),
+        gold: createGoldMaterial(),
+        silver: createSilverMaterial(),
+        shakudo: createShakudoMaterial(),
+        samegawa: createSamegawaMaterial(),
+        pearls3D: createSamegawaPearl3DMaterial(),
+        ito: createSilkItoMaterial(),
+        urushi: createUrushiSayaMaterial(),
+        cord: createCrimsonCordMaterial(),
+        mekugi: createBambooMekugiMaterial(),
+        standWood: createStandWoodLacquerMaterial()
+      };
+
+      const assetGroup = new THREE.Group();
+      assetGroup.name = 'Tachi_Kagezuki_Full_Museum_Edition';
+      scene.add(assetGroup);
+
+      const standGroup = buildEdoKatanaKake(mats.standWood);
+      assetGroup.add(standGroup);
+
+      const addPart = (parent, name, geo, mat) => {
+        if (!geo) return;
+        const m = new THREE.Mesh(geo, mat);
+        m.name = name; m.castShadow = true; m.receiveShadow = true;
+        parent.add(m);
+      };
+
+      const blade = buildMasterBlade();
+      const habaki = buildShonaiHabaki();
+      const seppa1 = buildSeppa(TSUBA_X + 0.0045);
+      const seppa2 = buildSeppa(TSUBA_X - 0.0045);
+      const tsuba = buildMasterTsuba();
+      const tsuka = buildMasterTsuka();
+
+      const swordGroup = new THREE.Group();
+      swordGroup.name = 'Part_Tachi_Sword';
+      addPart(swordGroup, 'Mesh_Blade_Tamahagane_4K', blade, mats.blade);
+      addPart(swordGroup, 'Mesh_Koshirae_Gold', mergeSafe([habaki.gold, seppa1, seppa2, tsuba.gold, tsuka.gold]), mats.gold);
+      addPart(swordGroup, 'Mesh_Koshirae_Silver', mergeSafe([tsuba.silver, tsuka.silver]), mats.silver);
+      addPart(swordGroup, 'Mesh_Koshirae_Shakudo', mergeSafe([habaki.shakudo, tsuba.shakudo, tsuka.shakudo]), mats.shakudo);
+      addPart(swordGroup, 'Mesh_Tsuka_Samegawa', tsuka.samegawa, mats.samegawa);
+      addPart(swordGroup, 'Mesh_Tsuka_Oyatsubu_3D', tsuka.pearls, mats.pearls3D);
+      addPart(swordGroup, 'Mesh_Tsuka_Ito', tsuka.ito, mats.ito);
+      addPart(swordGroup, 'Mesh_Tsuka_Udenuki', tsuka.cord, mats.cord);
+      addPart(swordGroup, 'Mesh_Tsuka_Mekugi', tsuka.mekugi, mats.mekugi);
+      assetGroup.add(swordGroup);
+
+      const saya = buildMasterSaya();
+      const sayaGroup = new THREE.Group();
+      sayaGroup.name = 'Part_Tachi_Saya';
+      addPart(sayaGroup, 'Mesh_Saya_Urushi_2K', saya.urushi, mats.urushi);
+      addPart(sayaGroup, 'Mesh_Saya_Gold', saya.gold, mats.gold);
+      addPart(sayaGroup, 'Mesh_Saya_Silver', saya.silver, mats.silver);
+      addPart(sayaGroup, 'Mesh_Saya_Shakudo', saya.shakudo, mats.shakudo);
+      addPart(sayaGroup, 'Mesh_Saya_Sageo_3Strand', saya.cord, mats.cord);
+      sayaGroup.position.set(-0.04, -0.130, -0.052);
+      assetGroup.add(sayaGroup);
+
+      // Compute Exact Real-Time Model Telemetry (Triangles, Vertices, Meshes)
+      let totalTris = 0, totalVerts = 0, totalMeshes = 0;
+      assetGroup.traverse((obj) => {
+        if (obj.isMesh && obj.geometry) {
+          totalMeshes++;
+          const g = obj.geometry;
+          const posAttr = g.attributes.position;
+          if (posAttr) {
+            totalVerts += posAttr.count;
+            totalTris += g.index ? (g.index.count / 3) : (posAttr.count / 3);
+          }
+        }
+      });
+      document.getElementById('stat-tris').textContent = Math.round(totalTris).toLocaleString();
+      document.getElementById('stat-verts').textContent = Math.round(totalVerts).toLocaleString();
+      document.getElementById('stat-meshes').textContent = `${totalMeshes} 件`;
+
+      // Soft radial bokeh atmospheric golden dust motes
+      const moteC = document.createElement('canvas'); moteC.width = moteC.height = 64;
+      const mCtx = moteC.getContext('2d');
+      const mGrad = mCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      mGrad.addColorStop(0.0, 'rgba(255, 228, 178, 1.0)');
+      mGrad.addColorStop(0.35, 'rgba(255, 200, 120, 0.50)');
+      mGrad.addColorStop(1.0, 'rgba(255, 180, 90, 0.0)');
+      mCtx.fillStyle = mGrad; mCtx.fillRect(0, 0, 64, 64);
+      const moteTex = new THREE.CanvasTexture(moteC);
+
+      const emberCount = 52;
+      const emberPos = new Float32Array(emberCount * 3);
+      const emberVel = new Float32Array(emberCount);
+      for (let i = 0; i < emberCount; i++) {
+        let ex = (Math.random() - 0.35) * 2.2;
+        let ey = (Math.random() - 0.30) * 0.90;
+        let ez = (Math.random() - 0.5) * 1.4;
+        if (Math.abs(ez) < 0.34) ez = ez < 0 ? -0.36 - Math.random() * 0.45 : 0.36 + Math.random() * 0.45;
+        emberPos[i * 3] = ex; emberPos[i * 3 + 1] = ey; emberPos[i * 3 + 2] = ez;
+        emberVel[i] = 0.018 + Math.random() * 0.042;
+      }
+      const emberGeo = new THREE.BufferGeometry();
+      emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+      scene.add(new THREE.Points(emberGeo, new THREE.PointsMaterial({
+        map: moteTex, color: 0xffd592, size: 0.013, transparent: true, opacity: 0.36,
+        blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0.01
+      })));
+
+      // Programmatic camera inspection hook (zero UI buttons)
+      window.__TACHI_API__ = {
+        setCustomCam: (posArr, tgtArr) => {
+          camera.position.set(...posArr);
+          controls.target.set(...tgtArr);
+          controls.update();
+          composer.render();
+        }
+      };
+
+      composer.render();
+      document.getElementById('loader').classList.add('hidden');
+
+      window.addEventListener('resize', () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        composer.setSize(w, h);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        warmAccent.position.x = 0.45 + Math.sin(elapsed * 1.1) * 0.08;
+        const ep = emberGeo.attributes.position;
+        for (let i = 0; i < emberCount; i++) {
+          let y = ep.getY(i) + emberVel[i] * dt;
+          if (y > 0.52) y = -0.25;
+          ep.setY(i, y);
+        }
+        ep.needsUpdate = true;
+
+        controls.update();
+        composer.render();
+      }
+      animate();
+    } catch (err) {
+      console.error(err);
+      const lt = document.getElementById('loader-text');
+      if (lt) lt.textContent = 'WebGL 初始化錯誤：' + err.message;
+    }
+  </script>
+</body>
+</html>
